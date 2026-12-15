@@ -1,0 +1,37 @@
+name: Infrastructure Plan
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    environment:
+      name: infrastructure-review
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Format check bootstrap
+        run: terraform fmt -check -recursive infra
+      - name: Initialize and validate workload
+        working-directory: infra/workload
+        run: |
+          terraform init -backend=false
+          terraform validate
+      - name: Plan workload
+        working-directory: infra/workload
+        run: |
+          terraform plan -input=false \
+            -var="aws_region=${{ vars.AWS_REGION }}" \
+            -var="account_id=${{ vars.AWS_ACCOUNT_ID }}" \
+            -var="bucket_prefix=${{ vars.BUCKET_PREFIX }}" \
+            -var="client_cidr=${{ vars.CLIENT_CIDR }}" \
+            -var="github_repo=${{ github.repository }}"

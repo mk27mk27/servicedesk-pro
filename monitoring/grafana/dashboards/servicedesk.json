@@ -1,0 +1,18 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "panels": [
+    {"title":"Website availability","type":"stat","gridPos":{"h":8,"w":8,"x":0,"y":0},"targets":[],"description":"Configure Prometheus probe_success"},
+    {"title":"Probe duration","type":"timeseries","gridPos":{"h":8,"w":8,"x":8,"y":0},"targets":[],"description":"Configure Prometheus probe_duration_seconds"},
+    {"title":"EC2 CPU","type":"timeseries","gridPos":{"h":8,"w":8,"x":16,"y":0},"targets":[]},
+    {"title":"EC2 memory","type":"timeseries","gridPos":{"h":8,"w":8,"x":0,"y":8},"targets":[]},
+    {"title":"EC2 disk","type":"timeseries","gridPos":{"h":8,"w":8,"x":8,"y":8},"targets":[]},
+    {"title":"EC2 network","type":"timeseries","gridPos":{"h":8,"w":8,"x":16,"y":8},"targets":[]},
+    {"title":"Nginx logs","type":"logs","gridPos":{"h":8,"w":12,"x":0,"y":16},"targets":[]},
+    {"title":"Browser traces","type":"traces","gridPos":{"h":8,"w":12,"x":12,"y":16},"targets":[]}
+  ],
+  "schemaVersion": 39,
+  "title": "ServiceDesk Pro v1.0.0",
+  "uid": "servicedesk-v1",
+  "version": 1
+}

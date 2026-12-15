@@ -1,0 +1,24 @@
+// Replace the Loki endpoint only with an approved collector endpoint.
+local.file_match "nginx_access" {
+  path_targets = [{"__path__" = "/var/log/nginx/servicedesk-access.log"}]
+}
+
+loki.source.file "nginx_access" {
+  targets    = local.file_match.nginx_access.targets
+  forward_to = [loki.write.local.receiver]
+}
+
+local.file_match "nginx_error" {
+  path_targets = [{"__path__" = "/var/log/nginx/servicedesk-error.log"}]
+}
+
+loki.source.file "nginx_error" {
+  targets    = local.file_match.nginx_error.targets
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

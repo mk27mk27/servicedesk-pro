@@ -1,0 +1,12 @@
+node_modules/
+test-results/
+playwright-report/
+.env
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+backend.hcl
+.terraform/
+dist/
+*.zip

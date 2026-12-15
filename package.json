@@ -1,0 +1,14 @@
+{
+  "name": "servicedesk-pro",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 4173",
+    "test": "playwright test",
+    "validate:js": "node --check js/app.js && node --check js/tickets.js && node --check js/validation.js && node --check js/storage.js && node --check js/lifecycle.js && node --check js/telemetry.js",
+    "validate:json": "node -e \"JSON.parse(require('fs').readFileSync('data/categories.json','utf8'))\""
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0"
+  }
+}

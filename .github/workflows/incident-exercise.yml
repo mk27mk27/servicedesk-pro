@@ -1,0 +1,24 @@
+name: Future Controlled Incident Exercise
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_exercise:
+        description: "Type APPROVED to authorize the isolated exercise"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  disabled-safely:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require explicit approval text
+        run: |
+          test "${{ inputs.approved_exercise }}" = "APPROVED"
+      - name: Stop baseline implementation
+        run: |
+          echo "This workflow is a future isolated-exercise specification."
+          echo "No defective v2.0.0 artifact is created or deployed."
