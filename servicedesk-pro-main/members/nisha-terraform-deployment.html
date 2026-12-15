@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Nisha's step-by-step ServiceDesk Pro clone, Terraform bootstrap, infrastructure, deployment readiness, review and cleanup guide.">
+  <title>Nisha — Terraform and Deployment Guide</title>
+  <style>
+    :root{font-family:system-ui,"Segoe UI",sans-serif;line-height:1.6;color:#17243a;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}.hero{padding:2.7rem max(1.2rem,calc((100vw - 1060px)/2));background:linear-gradient(120deg,#0b1c34,#174b81);color:white}.hero p{color:#d7e8ff}.wrap{max-width:1060px;margin:2rem auto;padding:0 1rem}.card{background:white;border:1px solid #d7e0ed;border-radius:14px;padding:1.3rem;margin:1rem 0;box-shadow:0 4px 16px #16304c0a}.warn{border-left:5px solid #d58a14;background:#fff8e9;padding:1rem}.ok{border-left:5px solid #16834d;background:#effaf6;padding:1rem}pre{white-space:pre-wrap;overflow:auto;background:#0c1729;color:#e7edf7;padding:1rem;border-radius:10px}a{color:#135bb8}.toplinks a{color:white;margin-right:1rem}code{font-family:Consolas,monospace}
+  </style>
+</head>
+<body>
+  <header class="hero"><h1>Member 3 — Nisha</h1><p>Terraform bootstrap, approved network, Linux EC2/Nginx, exactly three private S3 buckets, inventory, deployment readiness, and cleanup planning.</p><nav class="toplinks"><a href="member3.html">Back to Nisha source handover</a><a href="team-workflow.html">Team execution guide</a><a href="../FLOW.md">FLOW.md</a></nav></header>
+  <main class="wrap">
+    <section class="card warn"><h2>Safety and approval gate</h2><p>This guide is an operator procedure, not authorization. Do not run <code>terraform apply</code> or <code>destroy</code> until the sandbox administrator approves the account, region, plan, cost, network CIDRs, and state. Reconcile live resources with remote state first. Never create/modify IAM policies or expose SSH/exporter ports as a workaround. Keep credentials, state, plans and real account values out of the repository.</p></section>
+    <section class="card"><h2>Step 1 — Clone repository and open workspace</h2><pre># Manually run in your terminal. Replace the placeholder with the authorized URL.
+git clone &lt;repository-url&gt;
+cd servicedesk-pro-main
+code .</pre><p>If using an existing team clone, open that folder and first synchronize with the latest approved <code>develop</code> branch. Git commands are for Nisha/team to run manually; the assistant will not run them.</p></section>
+    <section class="card"><h2>Step 2 — Create infrastructure feature branch</h2><pre>git switch develop
+git pull --ff-only origin develop
+git switch -c feature/infrastructure</pre><p>Check that the working tree is clean before starting. The team owner handles merges and protects <code>main</code>/<code>develop</code>.</p></section>
+    <section class="card"><h2>Step 3 — Create/review the Terraform files</h2><p>Open VS Code Explorer and create/edit only these canonical files:</p><ul><li><code>infra/bootstrap/main.tf</code>, <code>variables.tf</code>, <code>outputs.tf</code>, <code>terraform.tfvars.example</code> — state bucket bootstrap, separate lifecycle.</li><li><code>infra/workload/backend.tf</code>, <code>providers.tf</code>, <code>main.tf</code>, <code>variables.tf</code> — remote state and approved AWS provider inputs.</li><li><code>network.tf</code>, <code>security.tf</code> — VPC, subnet, IGW, route table and least-scope website security group.</li><li><code>ec2.tf</code>, <code>user-data.sh</code>, <code>outputs.tf</code> — approved Linux EC2/EBS, Nginx bootstrap and outputs.</li><li><code>s3.tf</code> — releases and evidence buckets. Combined with bootstrap state bucket, there must be exactly three private buckets.</li></ul><p>Do not check in actual <code>.tfvars</code>, backend secrets, <code>.tfstate</code>, saved plans, credentials, or environment files.</p></section>
+    <section class="card"><h2>Step 4 — Bootstrap remote state first</h2><ol><li>Confirm approved AWS account/region and pre-existing authorized credentials/role. Do not create IAM resources.</li><li>Copy <code>infra/bootstrap/terraform.tfvars.example</code> to a local ignored tfvars file. Fill the account ID and globally unique suffix from the administrator. Never place secrets in this file.</li><li>From repository root, initialize the bootstrap stack, format, validate and review plan:</li></ol><pre>terraform -chdir=infra/bootstrap init
+terraform fmt -check -recursive infra
+terraform -chdir=infra/bootstrap validate
+terraform -chdir=infra/bootstrap plan -out=bootstrap.tfplan
+terraform -chdir=infra/bootstrap show bootstrap.tfplan</pre><p>Check the plan creates only the state bucket with encryption, versioning and public access blocks. Request explicit administrator approval before <code>terraform -chdir=infra/bootstrap apply bootstrap.tfplan</code>. Store the output securely; do not commit it.</p></section>
+    <section class="card"><h2>Step 5 — Configure workload backend and validate</h2><ol><li>Only after approved state bucket bootstrap succeeds, configure the S3 backend using a local backend config file. Confirm bucket, region, key and supported state locking with the administrator.</li><li>Initialize workload backend, format and validate:</li></ol><pre>terraform -chdir=infra/workload init -backend-config=&lt;private-backend-config-file&gt;
+terraform fmt -check -recursive infra
+terraform -chdir=infra/workload validate</pre><p>If backend init/locking fails, stop and escalate. Do not disable state protection or use local state for a live shared deployment without explicit approval.</p></section>
+    <section class="card"><h2>Step 6 — Plan network, EC2 and remaining buckets</h2><p>Use the local workload variables file with approved region/account/suffix/client CIDR and existing instance profile name. Review the saved plan carefully:</p><pre>terraform -chdir=infra/workload plan -var-file=&lt;private-workload.tfvars&gt; -out=workload.tfplan
+terraform -chdir=infra/workload show workload.tfplan</pre><ul><li>Confirm VPC, subnet, internet gateway, route table, security group, one small Linux EC2/EBS.</li><li>Confirm only release and evidence buckets in workload; combined with bootstrap state bucket exactly three.</li><li>All buckets stay private, encrypted and versioned with public access blocked.</li><li>Security group follows approved client CIDR. No public SSH or exporter/collector ingress.</li><li>Check for unexpected replacement/destruction/drift and cost before requesting approval.</li></ul></section>
+    <section class="card warn"><h2>Step 7 — Apply only after explicit approval</h2><p>Terraform plan is not permission to apply. Obtain recorded approval from the sandbox administrator/reviewer for the exact saved plan. Then, only as the authorized operator:</p><pre>terraform -chdir=infra/workload apply workload.tfplan</pre><p>If plan changes, state disagrees with AWS, a bucket contains object versions, or any policy says access is missing, stop and re-plan/escalate. Do not bypass controls.</p></section>
+    <section class="card"><h2>Step 8 — Verify outputs and Nginx</h2><ol><li>Read Terraform outputs and confirm EC2 instance ID, website URL, and names of all three buckets.</li><li>Confirm instance is running, its pre-existing profile is authorized, and Systems Manager reports Online. If not, request administrator support; do not switch to unapproved SSH.</li><li>Verify Nginx config/service and index response using the approved operator path. Confirm versioned release directory is deployed by Ishwa's approved pipeline; Nisha does not manually edit production app files.</li><li>Verify S3 private-access block, encryption and versioning for state/releases/evidence buckets. Populate <code>docs/configuration-inventory.md</code> with actual sanitized IDs/results.</li></ol></section>
+    <section class="card"><h2>Step 9 — Human-operated review and PR</h2><pre># Inspect only your reviewed files before staging
+git status --short
+git diff --check
+# Stage the explicit Terraform/docs files reviewed by the team
+git add infra/bootstrap infra/workload docs/configuration-inventory.md
+git diff --cached --check
+git commit -m "infra: prepare approved ServiceDesk workload"
+git push -u origin feature/infrastructure</pre><p>Open the PR in GitHub with base <code>develop</code>. Ishwa reviews. Attach sanitized plan evidence only; never upload state, secrets or real account credentials. Wait for automated checks and approval.</p></section>
+    <section class="card"><h2>Step 10 — Deployment handoff and cleanup</h2><p>After approved infrastructure merge/apply, provide Ishwa the verified non-secret outputs through the approved channel. Ishwa configures Actions variables and performs the reviewed v2.0.1 SSM release. Nisha verifies infrastructure and records inventory; do not deploy the intentionally defective v2.0.0 to the normal workload.</p><p>For cleanup, preserve approved evidence first; remove workload resources only after explicit approval, then remove the remote state bucket last and only if authorized. Versioned object history may require a separately approved retention procedure.</p></section>
+    <section class="card ok"><h2>Current status note</h2><p>Terraform CLI and AWS access are environment-dependent. Do not claim validation, provisioning, deployment or cleanup succeeded unless you ran and recorded those steps in the approved sandbox.</p></section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "servicedesk-pro",
+  "version": "2.0.1",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/static-server.js",
+    "test": "playwright test",
+    "test:deployment": "playwright test tests/deployment-smoke.spec.js --project=desktop",
+    "test:incident-exercise": "playwright test tests/incident-exercise.spec.js --project=desktop",
+    "validate:html": "html-validate index.html",
+    "validate:css": "stylelint \"css/**/*.css\"",
+    "validate:js": "node --check js/app.js && node --check js/tickets.js && node --check js/priority.js && node --check js/validation.js && node --check js/storage.js && node --check js/lifecycle.js && node --check js/telemetry.js && node --check scripts/static-server.js",
+    "validate:json": "node -e \"JSON.parse(require('fs').readFileSync('data/categories.json','utf8')); JSON.parse(require('fs').readFileSync('release-config.json','utf8')); JSON.parse(require('fs').readFileSync('release-config.v2.0.0-exercise.example.json','utf8'))\""
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "html-validate": "^11.29.0",
+    "stylelint": "^18.2.0"
+  }
+}

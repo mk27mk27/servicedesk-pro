@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Complete source for the CI/release workflows and deployment scripts, with all cloud requirements clearly gated."><title>member4 — Ishwa</title><style>
+:root{color-scheme:light;--ink:#17243a;--muted:#52647d;--paper:#f4f7fb;--card:#fff;--line:#d7e0ed;--blue:#135bb8;--navy:#0b1c34;--green:#147d64;--code:#0c1729;--codeink:#e7edf7}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue)}.top{background:linear-gradient(120deg,#0b1c34,#174b81);color:white;padding:2.5rem max(1.2rem,calc((100vw - 1100px)/2))}.top p{color:#d7e8ff;max-width:850px}.top h1{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin:.3rem 0}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:.78rem;color:#91c8ff}.layout{max-width:1100px;margin:1.5rem auto;padding:0 1rem;display:grid;grid-template-columns:230px minmax(0,1fr);gap:1.3rem}.toc{align-self:start;position:sticky;top:1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem}.toc strong{display:block;margin-bottom:.5rem}.toc a{display:block;padding:.28rem 0;text-decoration:none;font-size:.92rem}.content{min-width:0}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.35rem;margin:0 0 1rem;box-shadow:0 4px 16px #16304c0a}.card h2{margin:.05rem 0 .7rem;font-size:1.45rem}.card h3{margin:1rem 0 .35rem}.tag{display:inline-block;background:#e8f1ff;color:#174b81;border-radius:20px;padding:.2rem .65rem;font-weight:700;font-size:.8rem}pre{overflow:auto;background:var(--code);color:var(--codeink);border-radius:10px;padding:1rem;line-height:1.5;tab-size:2;white-space:pre}.source{border:1px solid var(--line);border-radius:12px;margin:1rem 0;overflow:hidden}.source summary{cursor:pointer;padding:.75rem 1rem;background:#edf3fa;font-weight:700}.source pre{margin:0;border-radius:0;max-height:70vh}.note{border-left:4px solid #e19c22;background:#fff8e9;padding:.8rem 1rem;border-radius:6px}.ok{border-left-color:var(--green);background:#effaf6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}.tile{border:1px solid var(--line);border-radius:10px;padding:.85rem}.footer{text-align:center;color:var(--muted);padding:2rem}.skip{position:absolute;left:-10000px}.skip:focus{left:1rem;top:1rem;background:white;padding:.5rem;z-index:5}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.toc{position:static}.toc a{display:inline-block;margin-right:.65rem}.top{padding:1.8rem 1rem}.card{padding:1rem}}
+@media print{body{background:white;font-size:11pt}.top{background:white;color:#111;padding:0 0 1rem}.top p,.eyebrow{color:#333}.layout{display:block;max-width:none;margin:0;padding:0}.toc{display:none}.card{box-shadow:none;break-inside:avoid;border-color:#aaa}.source pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#111;border-top:1px solid #aaa}.source summary{background:#eee}a{color:#111;text-decoration:none}.source{break-inside:auto}}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="eyebrow">ServiceDesk Pro · implementation handover</div><h1>member4 — Ishwa</h1><p>Complete source for the CI/release workflows and deployment scripts, with all cloud requirements clearly gated.</p></header>
+<div class="layout"><aside class="toc"><strong>On this page</strong><a href="#overview">Contribution</a><a href="#section-1">Branch and review flow</a><a href="#section-2">Release workflow</a><a href="#section-3">Required Actions variables</a><a href="#section-4">Identity and blockers</a><a href="#section-5">Local verification commands</a><a href="#section-6">Safety</a><a href="#source-index">Source files</a><hr><a href="team-workflow.html">Team workflow</a></aside><main class="content" id="main"><section class="card" id="overview"><h2>Contribution</h2><p><span class="tag">Member 4</span> <strong>Ishwa</strong> · Git collaboration, CI/CD, packaging, Linux SSM deployment, and evidence</p><p>Owns collaboration workflow guidance, validation and release automation, artifact packaging, AWS preflight, SSM-driven Linux activation, smoke verification, and evidence upload.</p><div class="note ok">Complete source for the CI/release workflows and deployment scripts, with all cloud requirements clearly gated. Source listings below are the complete contents of the selected tracked implementation files, with account identifiers and bucket prefixes replaced by placeholders where present.</div></section><section class="card" id="section-1"><h2>Branch and review flow</h2><pre><code># Example Linux Git commands (review before using)
+git switch -c feature/short-description
+git status --short
+git diff --check
+# Stage only reviewed source files; never add tfstate, .tfvars, credentials, or generated output.
+git add &lt;reviewed-paths&gt;
+git diff --cached --check
+git commit -m &quot;Describe the reviewed change&quot;
+git push -u origin feature/short-description
+# Open a pull request in GitHub; require CI and human review before merge.</code></pre></section><section class="card" id="section-2"><h2>Release workflow</h2><p>Tests run, the versioned archive and checksum are created, AWS identity and deployment target are checked, artifacts are uploaded, SSM executes Linux shell deployment, HTTP/version and deployed browser checks run, then a verification manifest and test evidence are uploaded. A failed stage means release verification failed.</p></section><section class="card" id="section-3"><h2>Required Actions variables</h2><p>`AWS_ACCOUNT_ID`, `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`, `RELEASES_BUCKET`, `EVIDENCE_BUCKET`, `EC2_INSTANCE_ID`, and `WEBSITE_URL` must be set from verified/approved values. `id-token: write` only lets Actions request an OIDC token; it does not create AWS trust or permissions.</p></section><section class="card" id="section-4"><h2>Identity and blockers</h2><p>An administrator must supply an existing role trusted for this GitHub repository and an existing EC2 instance profile. The instance must be SSM `Online`; role/profile permissions must cover required S3 and SSM operations. The earlier Actions run had an empty role ARN and failed at credential configuration. No AWS deployment has been verified.</p></section><section class="card" id="section-5"><h2>Local verification commands</h2><pre><code>npm ci
+npm run validate:js
+npm run validate:json
+npx playwright install chromium
+npm test
+bash scripts/package.sh /tmp/servicedesk-release
+(cd /tmp/servicedesk-release &amp;&amp; sha256sum -c servicedesk-pro-$(cat &quot;$OLDPWD/VERSION&quot;).zip.sha256)
+bash -n scripts/package.sh scripts/preflight.sh scripts/deploy.sh scripts/deploy-remote.sh scripts/smoke-test.sh</code></pre></section><section class="card" id="section-6"><h2>Safety</h2><p>Do not add AWS access keys to GitHub. Do not run deployment against unapproved targets. Infrastructure apply/destroy is a separate manual, reviewed activity and is not triggered by this release workflow.</p></section><section class="card" id="source-index"><h2>Source files</h2><p>Expand a source listing to inspect the full file. These pages are standalone; they need no external fonts, libraries, or network access.</p></section><details class="source" id="src-.github/workflows/pr-validation.yml"><summary>Complete source: <code>.github/workflows/pr-validation.yml</code></summary><pre><code class="language-yml">name: Pull Request Validation
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: &quot;20&quot;
+      - run: npm ci
+      - run: npm run validate:js
+      - run: npm run validate:json
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+</code></pre></details><details class="source" id="src-.github/workflows/infrastructure.yml"><summary>Complete source: <code>.github/workflows/infrastructure.yml</code></summary><pre><code class="language-yml">name: Infrastructure Plan
+
+on:
+  pull_request:
+    paths:
+      - &quot;infra/**&quot;
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    environment:
+      name: infrastructure-review
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: &quot;1.9.8&quot;
+      - name: Format check bootstrap
+        run: terraform fmt -check -recursive infra
+      - name: Initialize and validate workload
+        working-directory: infra/workload
+        run: |
+          terraform init -backend=false
+          terraform validate
+      - name: Plan workload
+        working-directory: infra/workload
+        run: |
+          terraform plan -input=false \
+            -var=&quot;aws_region=${{ vars.AWS_REGION }}&quot; \
+            -var=&quot;account_id=${{ vars.AWS_ACCOUNT_ID }}&quot; \
+            -var=&quot;bucket_prefix=${{ vars.BUCKET_PREFIX }}&quot; \
+            -var=&quot;client_cidr=${{ vars.CLIENT_CIDR }}&quot; \
+            -var=&quot;github_repo=${{ github.repository }}&quot;
+</code></pre></details><details class="source" id="src-.github/workflows/release.yml"><summary>Complete source: <code>.github/workflows/release.yml</code></summary><pre><code class="language-yml">name: Release v1.0.0
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment:
+      name: approved-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: &quot;20&quot;
+      - run: npm ci
+      - run: npm run validate:js
+      - run: npm run validate:json
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: bash scripts/package.sh dist
+      - name: Verify required AWS variables
+        env:
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          RELEASES_BUCKET: ${{ vars.RELEASES_BUCKET }}
+          EVIDENCE_BUCKET: ${{ vars.EVIDENCE_BUCKET }}
+          EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          WEBSITE_URL: ${{ vars.WEBSITE_URL }}
+        run: |
+          test -n &quot;$AWS_ACCOUNT_ID&quot; || { echo &quot;Missing AWS_ACCOUNT_ID&quot; &gt;&amp;2; exit 1; }
+          test -n &quot;$AWS_REGION&quot; || { echo &quot;Missing AWS_REGION&quot; &gt;&amp;2; exit 1; }
+          test -n &quot;$AWS_DEPLOY_ROLE_ARN&quot; || { echo &quot;Missing AWS_DEPLOY_ROLE_ARN&quot; &gt;&amp;2; exit 1; }
+          test -n &quot;$RELEASES_BUCKET&quot; || { echo &quot;Missing RELEASES_BUCKET&quot; &gt;&amp;2; exit 1; }
+          test -n &quot;$EVIDENCE_BUCKET&quot; || { echo &quot;Missing EVIDENCE_BUCKET&quot; &gt;&amp;2; exit 1; }
+          test -n &quot;$EC2_INSTANCE_ID&quot; || { echo &quot;Missing EC2_INSTANCE_ID&quot; &gt;&amp;2; exit 1; }
+          test -n &quot;$WEBSITE_URL&quot; || { echo &quot;Missing WEBSITE_URL&quot; &gt;&amp;2; exit 1; }
+      - name: Configure AWS credentials
+        id: aws-auth
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Verify AWS account and deployment target
+        id: preflight
+        env:
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+        run: bash scripts/preflight.sh &quot;$AWS_ACCOUNT_ID&quot; &quot;$AWS_REGION&quot; &quot;$EC2_INSTANCE_ID&quot;
+      - name: Upload and deploy with Systems Manager
+        id: deploy
+        env:
+          RELEASES_BUCKET: ${{ vars.RELEASES_BUCKET }}
+          EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          bash scripts/deploy.sh \
+            &quot;dist/servicedesk-pro-$(cat VERSION).zip&quot; \
+            &quot;$RELEASES_BUCKET&quot; \
+            &quot;$EC2_INSTANCE_ID&quot; \
+            &quot;$GITHUB_SHA&quot; \
+            &quot;$AWS_REGION&quot;
+          echo &quot;deployed_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+      - name: HTTP smoke test
+        id: http-smoke
+        env:
+          WEBSITE_URL: ${{ vars.WEBSITE_URL }}
+        run: bash scripts/smoke-test.sh &quot;$WEBSITE_URL&quot;
+      - name: Post-deployment browser workflow tests
+        id: browser-smoke
+        env:
+          APP_BASE_URL: ${{ vars.WEBSITE_URL }}
+        run: npm test -- --project=desktop
+      - name: Write verification manifest
+        if: always() &amp;&amp; steps.aws-auth.outcome == &#x27;success&#x27;
+        env:
+          DEPLOYMENT_TIMESTAMP: ${{ steps.deploy.outputs.deployed_at }}
+          DEPLOY_OUTCOME: ${{ steps.deploy.outcome }}
+          HTTP_SMOKE_OUTCOME: ${{ steps.http-smoke.outcome }}
+          BROWSER_SMOKE_OUTCOME: ${{ steps.browser-smoke.outcome }}
+        run: |
+          python3 - &lt;&lt;&#x27;PY&#x27;
+          import json
+          import os
+          from pathlib import Path
+          from datetime import datetime, timezone
+
+          path = Path(&quot;dist/release-manifest.json&quot;)
+          manifest = json.loads(path.read_text(encoding=&quot;utf-8&quot;))
+          successful = all(os.environ.get(key) == &quot;success&quot; for key in (
+              &quot;DEPLOY_OUTCOME&quot;, &quot;HTTP_SMOKE_OUTCOME&quot;, &quot;BROWSER_SMOKE_OUTCOME&quot;
+          ))
+          manifest[&quot;commitSHA&quot;] = os.environ[&quot;GITHUB_SHA&quot;]
+          manifest[&quot;deploymentTimestamp&quot;] = os.environ.get(&quot;DEPLOYMENT_TIMESTAMP&quot;) or None
+          manifest[&quot;verificationResult&quot;] = &quot;passed&quot; if successful else &quot;failed&quot;
+          manifest[&quot;verificationRecordedAt&quot;] = datetime.now(timezone.utc).isoformat()
+          path.write_text(json.dumps(manifest, indent=2) + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+          PY
+      - name: Upload evidence
+        if: always() &amp;&amp; steps.aws-auth.outcome == &#x27;success&#x27;
+        env:
+          RELEASES_BUCKET: ${{ vars.RELEASES_BUCKET }}
+          EVIDENCE_BUCKET: ${{ vars.EVIDENCE_BUCKET }}
+        run: |
+          VERSION=$(cat VERSION)
+          aws s3 cp dist/release-manifest.json &quot;s3://${RELEASES_BUCKET}/releases/v${VERSION}/${GITHUB_SHA}/release-manifest.json&quot;
+          aws s3 cp dist/release-manifest.json &quot;s3://${EVIDENCE_BUCKET}/v${VERSION}/${GITHUB_SHA}/release-manifest.json&quot;
+          if [[ -d test-results ]]; then
+            aws s3 cp test-results/ &quot;s3://${EVIDENCE_BUCKET}/v${VERSION}/${GITHUB_SHA}/test-results/&quot; --recursive
+          fi
+          if [[ -d playwright-report ]]; then
+            aws s3 cp playwright-report/ &quot;s3://${EVIDENCE_BUCKET}/v${VERSION}/${GITHUB_SHA}/playwright-report/&quot; --recursive
+          fi
+</code></pre></details><details class="source" id="src-.github/workflows/incident-exercise.yml"><summary>Complete source: <code>.github/workflows/incident-exercise.yml</code></summary><pre><code class="language-yml">name: Future Controlled Incident Exercise
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_exercise:
+        description: &quot;Type APPROVED to authorize the isolated exercise&quot;
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  disabled-safely:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require explicit approval text
+        run: |
+          test &quot;${{ inputs.approved_exercise }}&quot; = &quot;APPROVED&quot;
+      - name: Stop baseline implementation
+        run: |
+          echo &quot;This workflow is a future isolated-exercise specification.&quot;
+          echo &quot;No defective v2.0.0 artifact is created or deployed.&quot;
+</code></pre></details><details class="source" id="src-scripts/package.sh"><summary>Complete source: <code>scripts/package.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+set -euo pipefail
+
+VERSION=$(cat VERSION)
+OUT_DIR=&quot;${1:-dist}&quot;
+ARTIFACT=&quot;servicedesk-pro-${VERSION}.zip&quot;
+mkdir -p &quot;$OUT_DIR&quot;
+rm -f &quot;$OUT_DIR/$ARTIFACT&quot; &quot;$OUT_DIR/$ARTIFACT.sha256&quot; &quot;$OUT_DIR/release-manifest.json&quot;
+
+zip -rq &quot;$OUT_DIR/$ARTIFACT&quot; index.html FLOW.md README.md VERSION version.json css js data
+CHECKSUM=$(sha256sum &quot;$OUT_DIR/$ARTIFACT&quot; | awk &#x27;{print $1}&#x27;)
+printf &quot;%s  %s\n&quot; &quot;$CHECKSUM&quot; &quot;$ARTIFACT&quot; &gt; &quot;$OUT_DIR/$ARTIFACT.sha256&quot;
+
+python3 - &quot;$OUT_DIR/release-manifest.json&quot; &quot;$ARTIFACT&quot; &quot;$CHECKSUM&quot; &quot;$VERSION&quot; &lt;&lt;&#x27;PY&#x27;
+import json
+import sys
+
+path, artifact, checksum, version = sys.argv[1:5]
+manifest = {
+    &quot;application&quot;: &quot;ServiceDesk Pro&quot;,
+    &quot;version&quot;: version,
+    &quot;commitSHA&quot;: None,
+    &quot;artifactFilename&quot;: artifact,
+    &quot;checksum&quot;: checksum,
+    &quot;deploymentTimestamp&quot;: None,
+    &quot;targetEnvironment&quot;: &quot;approved-production&quot;,
+    &quot;verificationResult&quot;: &quot;not-verified&quot;
+}
+with open(path, &quot;w&quot;, encoding=&quot;utf-8&quot;) as handle:
+    json.dump(manifest, handle, indent=2)
+PY
+</code></pre></details><details class="source" id="src-scripts/preflight.sh"><summary>Complete source: <code>scripts/preflight.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+set -euo pipefail
+
+if [[ $# -ne 3 ]]; then
+  echo &quot;Usage: preflight.sh &lt;expected-account-id&gt; &lt;region&gt; &lt;ec2-instance-id&gt;&quot; &gt;&amp;2
+  exit 2
+fi
+
+EXPECTED_ACCOUNT=&quot;$1&quot;
+REGION=&quot;$2&quot;
+INSTANCE_ID=&quot;$3&quot;
+ACTUAL_ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+
+if [[ &quot;$ACTUAL_ACCOUNT&quot; != &quot;$EXPECTED_ACCOUNT&quot; ]]; then
+  echo &quot;AWS account mismatch: expected ${EXPECTED_ACCOUNT}, received ${ACTUAL_ACCOUNT}&quot; &gt;&amp;2
+  exit 1
+fi
+
+INSTANCE_JSON=$(aws ec2 describe-instances \
+  --instance-ids &quot;$INSTANCE_ID&quot; \
+  --region &quot;$REGION&quot; \
+  --query &#x27;Reservations[0].Instances[0]&#x27; \
+  --output json)
+
+INSTANCE_STATE=$(python3 -c &#x27;import json,sys; print(json.load(sys.stdin)[&quot;State&quot;][&quot;Name&quot;])&#x27; &lt;&lt;&lt;&quot;$INSTANCE_JSON&quot;)
+PROFILE_ARN=$(python3 -c &#x27;import json,sys; print((json.load(sys.stdin).get(&quot;IamInstanceProfile&quot;) or {}).get(&quot;Arn&quot;, &quot;&quot;))&#x27; &lt;&lt;&lt;&quot;$INSTANCE_JSON&quot;)
+
+if [[ &quot;$INSTANCE_STATE&quot; != &quot;running&quot; ]]; then
+  echo &quot;EC2 instance is not running: ${INSTANCE_STATE}&quot; &gt;&amp;2
+  exit 1
+fi
+
+if [[ -z &quot;$PROFILE_ARN&quot; ]]; then
+  echo &quot;EC2 has no instance profile; SSM and private S3 download require approved preconfigured instance permissions.&quot; &gt;&amp;2
+  exit 1
+fi
+
+PING_STATUS=$(aws ssm describe-instance-information \
+  --filters &quot;Key=InstanceIds,Values=${INSTANCE_ID}&quot; \
+  --region &quot;$REGION&quot; \
+  --query &#x27;InstanceInformationList[0].PingStatus&#x27; \
+  --output text)
+
+if [[ &quot;$PING_STATUS&quot; != &quot;Online&quot; ]]; then
+  echo &quot;EC2 is not online in Systems Manager (PingStatus=${PING_STATUS}).&quot; &gt;&amp;2
+  exit 1
+fi
+
+echo &quot;Preflight passed: account=${ACTUAL_ACCOUNT}, instance=${INSTANCE_ID}, SSM=${PING_STATUS}&quot;
+</code></pre></details><details class="source" id="src-scripts/deploy.sh"><summary>Complete source: <code>scripts/deploy.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+set -euo pipefail
+
+if [[ $# -ne 5 ]]; then
+  echo &quot;Usage: deploy.sh &lt;artifact-zip&gt; &lt;release-bucket&gt; &lt;ec2-instance-id&gt; &lt;commit-sha&gt; &lt;aws-region&gt;&quot; &gt;&amp;2
+  exit 2
+fi
+
+ARTIFACT=&quot;$1&quot;
+BUCKET=&quot;$2&quot;
+INSTANCE_ID=&quot;$3&quot;
+COMMIT_SHA=&quot;$4&quot;
+REGION=&quot;$5&quot;
+VERSION=$(cat VERSION)
+ARTIFACT_NAME=$(basename &quot;$ARTIFACT&quot;)
+RELEASE_KEY=&quot;releases/v${VERSION}/${COMMIT_SHA}/${ARTIFACT_NAME}&quot;
+
+[[ &quot;$VERSION&quot; =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo &quot;Invalid VERSION file&quot; &gt;&amp;2; exit 2; }
+[[ &quot;$COMMIT_SHA&quot; =~ ^[A-Fa-f0-9]{7,64}$ ]] || { echo &quot;Invalid commit SHA&quot; &gt;&amp;2; exit 2; }
+[[ &quot;$BUCKET&quot; =~ ^[a-z0-9.-]{3,63}$ ]] || { echo &quot;Invalid S3 bucket name&quot; &gt;&amp;2; exit 2; }
+[[ &quot;$ARTIFACT_NAME&quot; == &quot;servicedesk-pro-${VERSION}.zip&quot; ]] || {
+  echo &quot;Artifact name does not match the application version&quot; &gt;&amp;2
+  exit 2
+}
+
+aws s3 cp &quot;$ARTIFACT&quot; &quot;s3://${BUCKET}/${RELEASE_KEY}&quot;
+aws s3 cp &quot;${ARTIFACT}.sha256&quot; &quot;s3://${BUCKET}/${RELEASE_KEY}.sha256&quot;
+
+TEMP_DIR=$(mktemp -d)
+trap &#x27;rm -rf &quot;$TEMP_DIR&quot;&#x27; EXIT
+
+REMOTE_SCRIPT=$(base64 -w0 scripts/deploy-remote.sh)
+python3 - &quot;$TEMP_DIR/parameters.json&quot; &quot;$REMOTE_SCRIPT&quot; &quot;$BUCKET&quot; &quot;$RELEASE_KEY&quot; &quot;$VERSION&quot; &quot;$ARTIFACT_NAME&quot; &lt;&lt;&#x27;PY&#x27;
+import json
+import shlex
+import sys
+
+path, script, bucket, key, version, archive = sys.argv[1:]
+command = (
+    f&quot;echo {shlex.quote(script)} | base64 -d &gt; /tmp/servicedesk-deploy-remote.sh &amp;&amp; &quot;
+    &quot;chmod 700 /tmp/servicedesk-deploy-remote.sh &amp;&amp; &quot;
+    f&quot;RELEASE_BUCKET={shlex.quote(bucket)} &quot;
+    f&quot;RELEASE_KEY={shlex.quote(key)} &quot;
+    f&quot;APP_VERSION={shlex.quote(version)} &quot;
+    f&quot;ARCHIVE_NAME={shlex.quote(archive)} &quot;
+    &quot;bash /tmp/servicedesk-deploy-remote.sh&quot;
+)
+with open(path, &quot;w&quot;, encoding=&quot;utf-8&quot;) as handle:
+    json.dump({&quot;commands&quot;: [command]}, handle)
+PY
+
+COMMAND_ID=$(aws ssm send-command \
+  --instance-ids &quot;$INSTANCE_ID&quot; \
+  --document-name &quot;AWS-RunShellScript&quot; \
+  --parameters &quot;file://${TEMP_DIR}/parameters.json&quot; \
+  --region &quot;$REGION&quot; \
+  --query &quot;Command.CommandId&quot; \
+  --output text)
+
+echo &quot;SSM command: $COMMAND_ID&quot;
+if ! aws ssm wait command-executed \
+  --command-id &quot;$COMMAND_ID&quot; \
+  --instance-id &quot;$INSTANCE_ID&quot; \
+  --region &quot;$REGION&quot;; then
+  aws ssm get-command-invocation \
+    --command-id &quot;$COMMAND_ID&quot; \
+    --instance-id &quot;$INSTANCE_ID&quot; \
+    --region &quot;$REGION&quot; \
+    --query &#x27;{Status:Status,Output:StandardOutputContent,Error:StandardErrorContent}&#x27; \
+    --output json
+  exit 1
+fi
+
+aws ssm get-command-invocation \
+  --command-id &quot;$COMMAND_ID&quot; \
+  --instance-id &quot;$INSTANCE_ID&quot; \
+  --region &quot;$REGION&quot; \
+  --query &#x27;{Status:Status,Output:StandardOutputContent}&#x27; \
+  --output json
+</code></pre></details><details class="source" id="src-scripts/deploy-remote.sh"><summary>Complete source: <code>scripts/deploy-remote.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+set -Eeuo pipefail
+
+: &quot;${RELEASE_BUCKET:?Missing release bucket}&quot;
+: &quot;${RELEASE_KEY:?Missing release object key}&quot;
+: &quot;${APP_VERSION:?Missing application version}&quot;
+: &quot;${ARCHIVE_NAME:?Missing archive name}&quot;
+
+root=/var/www/servicedesk
+release_dir=&quot;${root}/releases/v${APP_VERSION}/$(basename &quot;$(dirname &quot;$RELEASE_KEY&quot;)&quot;)&quot;
+archive=&quot;/tmp/${ARCHIVE_NAME}&quot;
+previous_target=&quot;$(readlink -f &quot;${root}/current&quot; 2&gt;/dev/null || true)&quot;
+
+restore_previous_release() {
+  result=$?
+  if [[ $result -ne 0 ]]; then
+    if [[ -n &quot;$previous_target&quot; ]]; then
+      ln -sfn &quot;$previous_target&quot; &quot;${root}/current.next&quot;
+      mv -Tf &quot;${root}/current.next&quot; &quot;${root}/current&quot;
+    else
+      rm -f &quot;${root}/current.next&quot; &quot;${root}/current&quot;
+    fi
+    if nginx -t; then
+      systemctl reload nginx
+    else
+      echo &quot;Nginx configuration is invalid during release recovery.&quot; &gt;&amp;2
+    fi
+  fi
+  exit &quot;$result&quot;
+}
+trap restore_previous_release EXIT
+
+mkdir -p &quot;$release_dir&quot;
+aws s3 cp &quot;s3://${RELEASE_BUCKET}/${RELEASE_KEY}&quot; &quot;$archive&quot;
+aws s3 cp &quot;s3://${RELEASE_BUCKET}/${RELEASE_KEY}.sha256&quot; &quot;${archive}.sha256&quot;
+(cd /tmp &amp;&amp; sha256sum -c &quot;${ARCHIVE_NAME}.sha256&quot;)
+unzip -tq &quot;$archive&quot;
+unzip -oq &quot;$archive&quot; -d &quot;$release_dir&quot;
+test -s &quot;${release_dir}/index.html&quot;
+test -s &quot;${release_dir}/version.json&quot;
+
+ln -sfn &quot;$release_dir&quot; &quot;${root}/current.next&quot;
+mv -Tf &quot;${root}/current.next&quot; &quot;${root}/current&quot;
+nginx -t
+systemctl reload nginx
+curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 2 \
+  http://127.0.0.1/version.json |
+  python3 -c &#x27;import json,sys; assert json.load(sys.stdin)[&quot;version&quot;] == sys.argv[1]&#x27; &quot;$APP_VERSION&quot;
+
+trap - EXIT
+echo &quot;Deployed ServiceDesk Pro ${APP_VERSION} from ${RELEASE_KEY}&quot;
+</code></pre></details><details class="source" id="src-scripts/smoke-test.sh"><summary>Complete source: <code>scripts/smoke-test.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+set -euo pipefail
+
+if [[ $# -lt 1 ]]; then
+  echo &quot;Usage: smoke-test.sh &lt;website-url&gt;&quot; &gt;&amp;2
+  exit 2
+fi
+
+URL=&quot;${1%/}&quot;
+for path in / /css/style.css /css/responsive.css /js/app.js /js/tickets.js /data/categories.json /version.json; do
+  curl --fail --silent --show-error --max-time 15 &quot;$URL$path&quot; &gt;/dev/null
+done
+
+VERSION=$(curl --fail --silent --show-error --max-time 15 &quot;$URL/version.json&quot; |
+  python3 -c &#x27;import json,sys; print(json.load(sys.stdin)[&quot;version&quot;])&#x27;)
+EXPECTED_VERSION=$(cat VERSION)
+if [[ &quot;$VERSION&quot; != &quot;$EXPECTED_VERSION&quot; ]]; then
+  echo &quot;Expected version $EXPECTED_VERSION, got $VERSION&quot; &gt;&amp;2
+  exit 1
+fi
+
+echo &quot;HTTP smoke test passed for $URL (v$VERSION)&quot;
+</code></pre></details><details class="source" id="src-scripts/rollback.sh"><summary>Complete source: <code>scripts/rollback.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+set -euo pipefail
+
+if [[ $# -lt 2 ]]; then
+  echo &quot;Usage: rollback.sh &lt;previous-release-directory&gt; &lt;ec2-instance-id&gt;&quot; &gt;&amp;2
+  exit 2
+fi
+
+PREVIOUS_RELEASE=&quot;$1&quot;
+INSTANCE_ID=&quot;$2&quot;
+
+COMMAND_ID=$(aws ssm send-command \
+  --instance-ids &quot;$INSTANCE_ID&quot; \
+  --document-name &quot;AWS-RunShellScript&quot; \
+  --parameters &quot;commands=rm -f /var/www/servicedesk/current,ln -s /var/www/servicedesk/releases/${PREVIOUS_RELEASE} /var/www/servicedesk/current,nginx -t &amp;&amp; systemctl reload nginx&quot; \
+  --query &quot;Command.CommandId&quot; --output text)
+
+echo &quot;$COMMAND_ID&quot;
+</code></pre></details><section class="card" id="execution-steps"><h2>Step-by-step: clone, create workflow files, and raise a PR</h2><ol><li>Manually run <code>git clone &lt;repository-url&gt;</code> in your terminal, open the repository in VS Code, and update from approved <code>develop</code>. Create <code>feature/cicd-release</code> for pipeline work, or the approved release/hotfix branch for release changes.</li><li>Own/edit <code>.github/workflows/pr-validation.yml</code>, <code>release.yml</code>, <code>infrastructure.yml</code>, and gated <code>incident-exercise.yml</code>; scripts include package, preflight, SSM deploy/wait, browser smoke, evidence and rollback. Never put keys or secrets into source.</li><li>Run local HTML/CSS/JS/JSON validation and Playwright. Check script syntax where available, package contents, checksum, release-config/version match, and that normal artifacts do not contain the exercise flag.</li><li>Ask Nisha to review pipeline and infrastructure boundaries. Stage only reviewed files, commit, push the feature branch, and open a PR in GitHub. Require CI and human approval; release to main only through the protected environment.</li><li>For v2.0.1, verify account/region/instance/buckets and approved OIDC/SSM setup, wait for SSM Success, then run HTTP plus browser ticket workflow smoke. Keep the prior known-good artifact.</li><li>For recovery use the reviewed <code>scripts/rollback.sh &lt;previous-version&gt; &lt;releases-bucket&gt; &lt;instance-id&gt;</code>; verify checksum, SSM status, Nginx, HTTP and the browser business flow. Never hand-edit live EC2 files.</li></ol><p>All GitHub actions, branch changes, commits, pushes and PR creation are manual instructions; the assistant does not perform them.</p></section><p class="footer">Generated from repository source. Review current AWS approvals and status before operational changes.</p></main></div></body></html>

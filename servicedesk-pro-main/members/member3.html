@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Infrastructure source with sensitive runtime state/configuration intentionally excluded."><title>member3 — Nisha</title><style>
+:root{color-scheme:light;--ink:#17243a;--muted:#52647d;--paper:#f4f7fb;--card:#fff;--line:#d7e0ed;--blue:#135bb8;--navy:#0b1c34;--green:#147d64;--code:#0c1729;--codeink:#e7edf7}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue)}.top{background:linear-gradient(120deg,#0b1c34,#174b81);color:white;padding:2.5rem max(1.2rem,calc((100vw - 1100px)/2))}.top p{color:#d7e8ff;max-width:850px}.top h1{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin:.3rem 0}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:.78rem;color:#91c8ff}.layout{max-width:1100px;margin:1.5rem auto;padding:0 1rem;display:grid;grid-template-columns:230px minmax(0,1fr);gap:1.3rem}.toc{align-self:start;position:sticky;top:1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem}.toc strong{display:block;margin-bottom:.5rem}.toc a{display:block;padding:.28rem 0;text-decoration:none;font-size:.92rem}.content{min-width:0}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.35rem;margin:0 0 1rem;box-shadow:0 4px 16px #16304c0a}.card h2{margin:.05rem 0 .7rem;font-size:1.45rem}.card h3{margin:1rem 0 .35rem}.tag{display:inline-block;background:#e8f1ff;color:#174b81;border-radius:20px;padding:.2rem .65rem;font-weight:700;font-size:.8rem}pre{overflow:auto;background:var(--code);color:var(--codeink);border-radius:10px;padding:1rem;line-height:1.5;tab-size:2;white-space:pre}.source{border:1px solid var(--line);border-radius:12px;margin:1rem 0;overflow:hidden}.source summary{cursor:pointer;padding:.75rem 1rem;background:#edf3fa;font-weight:700}.source pre{margin:0;border-radius:0;max-height:70vh}.note{border-left:4px solid #e19c22;background:#fff8e9;padding:.8rem 1rem;border-radius:6px}.ok{border-left-color:var(--green);background:#effaf6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}.tile{border:1px solid var(--line);border-radius:10px;padding:.85rem}.footer{text-align:center;color:var(--muted);padding:2rem}.skip{position:absolute;left:-10000px}.skip:focus{left:1rem;top:1rem;background:white;padding:.5rem;z-index:5}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.toc{position:static}.toc a{display:inline-block;margin-right:.65rem}.top{padding:1.8rem 1rem}.card{padding:1rem}}
+@media print{body{background:white;font-size:11pt}.top{background:white;color:#111;padding:0 0 1rem}.top p,.eyebrow{color:#333}.layout{display:block;max-width:none;margin:0;padding:0}.toc{display:none}.card{box-shadow:none;break-inside:avoid;border-color:#aaa}.source pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#111;border-top:1px solid #aaa}.source summary{background:#eee}a{color:#111;text-decoration:none}.source{break-inside:auto}}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="eyebrow">ServiceDesk Pro · implementation handover</div><h1>member3 — Nisha</h1><p>Infrastructure source with sensitive runtime state/configuration intentionally excluded.</p></header>
+<div class="layout"><aside class="toc"><strong>On this page</strong><a href="#overview">Contribution</a><a href="#section-1">Responsibilities</a><a href="#section-2">Terraform commands</a><a href="#execution-steps">Detailed execution guide</a><a href="#section-3">Required access and network controls</a><a href="#section-4">Current infrastructure safety gate</a><a href="#section-5">Files intentionally excluded</a><a href="#source-index">Source files</a><hr><a href="team-workflow.html">Team workflow</a></aside><main class="content" id="main"><section class="card" id="overview"><h2>Contribution</h2><p><span class="tag">Member 3</span> <strong>Nisha</strong> · Terraform, Linux EC2/Nginx preparation, networking, and S3</p><p>Owns the Terraform bootstrap and workload definitions for the Linux deployment target. This page embeds source configuration and safe examples only; it does not assert that AWS resources currently exist.</p><div class="note ok">Infrastructure source with sensitive runtime state/configuration intentionally excluded. Source listings below are the complete contents of the selected tracked implementation files, with account identifiers and bucket prefixes replaced by placeholders where present.</div></section><section class="card" id="section-1"><h2>Responsibilities</h2><p>Prepare Amazon Linux 2023 and Nginx, network and compute definitions, state bootstrap, and exactly three private S3 buckets across bootstrap and workload: state, releases, and evidence. No IAM users, roles, policies, or OIDC providers are created by this project.</p></section><section class="card" id="section-2"><h2>Terraform commands</h2><pre><code># Format and validate only; run from repository root
+terraform fmt -check -recursive infra
+terraform -chdir=infra/workload init -backend=false
+terraform -chdir=infra/workload validate
+
+# A real backend init/plan requires verified, administrator-approved values.
+# Save and inspect a plan before an explicitly approved apply.
+terraform -chdir=infra/workload plan -out=/tmp/servicedesk.tfplan
+terraform -chdir=infra/workload show /tmp/servicedesk.tfplan
+# Do not apply until state and live resources are reconciled and approval is granted.</code></pre></section><section class="card" id="execution-steps"><h2>Nisha's detailed Terraform and deployment procedure</h2><p>The step-by-step guide covers clone/branch/PR, state bootstrap, workload formatting/validation/plan, approval-gated apply, EC2 verification, exact three-bucket checks, deployment handoff, and cleanup.</p><p><a href="nisha-terraform-deployment.html">Open Nisha's Terraform and deployment guide</a></p><p>Important: bootstrap the state bucket first; reconcile existing AWS resources and state before any plan/apply. Terraform must not create/modify IAM. Apply/destroy requires explicit administrator approval.</p></section><section class="card" id="section-3"><h2>Required access and network controls</h2><p>An administrator must approve client CIDR and provide an existing EC2 instance profile for SSM and private S3 access. An approved GitHub OIDC role is also needed for Actions deployment. Never use public SSH or user access keys as a workaround.</p></section><section class="card" id="section-4"><h2>Current infrastructure safety gate</h2><p>Previously shared checks said EC2 was terminated and the VPC was absent while workload state still listed a VPC. Deletion of the versioned state bucket failed because object versions remained, after some bucket security settings had already been removed. Back up state privately and reconcile AWS resources and Terraform state; do not apply or destroy until an administrator verifies state-bucket protections and resolves the discrepancy.</p></section><section class="card" id="section-5"><h2>Files intentionally excluded</h2><p>Local `terraform.tfvars`, backend configuration values, `.tfstate`, `.tfstate.backup`, `.terraform/`, credentials, and generated plans are not embedded. Example identifiers are sanitized to safe placeholders where needed.</p></section><section class="card" id="source-index"><h2>Source files</h2><p>Expand a source listing to inspect the full file. These pages are standalone; they need no external fonts, libraries, or network access.</p></section><details class="source" id="src-infra/bootstrap/main.tf"><summary>Complete source: <code>infra/bootstrap/main.tf</code></summary><pre><code class="language-tf">terraform {
+  required_version = &quot;&gt;= 1.5.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 5.0&quot;
+    }
+  }
+}
+
+provider &quot;aws&quot; {
+  region              = var.aws_region
+  allowed_account_ids = [var.account_id]
+}
+
+resource &quot;aws_s3_bucket&quot; &quot;terraform_state&quot; {
+  bucket = &quot;servicedesk-tfstate-${var.bucket_prefix}&quot;
+}
+
+resource &quot;aws_s3_bucket_versioning&quot; &quot;terraform_state&quot; {
+  bucket = aws_s3_bucket.terraform_state.id
+  versioning_configuration {
+    status = &quot;Enabled&quot;
+  }
+}
+
+resource &quot;aws_s3_bucket_server_side_encryption_configuration&quot; &quot;terraform_state&quot; {
+  bucket = aws_s3_bucket.terraform_state.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = &quot;AES256&quot;
+    }
+  }
+}
+
+resource &quot;aws_s3_bucket_public_access_block&quot; &quot;terraform_state&quot; {
+  bucket                  = aws_s3_bucket.terraform_state.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+</code></pre></details><details class="source" id="src-infra/bootstrap/variables.tf"><summary>Complete source: <code>infra/bootstrap/variables.tf</code></summary><pre><code class="language-tf">variable &quot;aws_region&quot; {
+  type        = string
+  description = &quot;Approved AWS region.&quot;
+  default     = &quot;ap-south-1&quot;
+}
+
+variable &quot;account_id&quot; {
+  type        = string
+  description = &quot;Expected 12-digit AWS account ID.&quot;
+  validation {
+    condition     = can(regex(&quot;^[0-9]{12}$&quot;, var.account_id))
+    error_message = &quot;account_id must contain exactly 12 digits.&quot;
+  }
+}
+
+variable &quot;bucket_prefix&quot; {
+  type        = string
+  description = &quot;Globally unique lowercase suffix used in bucket names.&quot;
+  validation {
+    condition     = can(regex(&quot;^[a-z0-9-]{3,30}$&quot;, var.bucket_prefix))
+    error_message = &quot;bucket_prefix must be 3-30 lowercase letters, numbers, or hyphens.&quot;
+  }
+}
+</code></pre></details><details class="source" id="src-infra/bootstrap/outputs.tf"><summary>Complete source: <code>infra/bootstrap/outputs.tf</code></summary><pre><code class="language-tf">output &quot;state_bucket_name&quot; {
+  value = aws_s3_bucket.terraform_state.id
+}
+</code></pre></details><details class="source" id="src-infra/bootstrap/terraform.tfvars.example"><summary>Complete source: <code>infra/bootstrap/terraform.tfvars.example</code></summary><pre><code class="language-example">aws_region   = &quot;ap-south-1&quot;
+account_id   = &quot;&lt;AWS_ACCOUNT_ID&gt;&quot;
+bucket_prefix = &quot;&lt;BUCKET_PREFIX&gt;&quot;
+</code></pre></details><details class="source" id="src-infra/workload/main.tf"><summary>Complete source: <code>infra/workload/main.tf</code></summary><pre><code class="language-tf"># Workload root module. Apply only after bootstrap and approved backend initialization.
+</code></pre></details><details class="source" id="src-infra/workload/providers.tf"><summary>Complete source: <code>infra/workload/providers.tf</code></summary><pre><code class="language-tf">terraform {
+  required_version = &quot;&gt;= 1.5.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 5.0&quot;
+    }
+  }
+}
+
+provider &quot;aws&quot; {
+  region              = var.aws_region
+  allowed_account_ids = [var.account_id]
+}
+</code></pre></details><details class="source" id="src-infra/workload/backend.tf"><summary>Complete source: <code>infra/workload/backend.tf</code></summary><pre><code class="language-tf">terraform {
+  backend &quot;s3&quot; {
+    # Bootstrap this bucket first. Supply values with a backend config file or CLI.
+  }
+}
+</code></pre></details><details class="source" id="src-infra/workload/variables.tf"><summary>Complete source: <code>infra/workload/variables.tf</code></summary><pre><code class="language-tf">variable &quot;aws_region&quot; {
+  type        = string
+  description = &quot;Approved AWS region.&quot;
+  default     = &quot;ap-south-1&quot;
+}
+
+variable &quot;account_id&quot; {
+  type        = string
+  description = &quot;Expected 12-digit AWS account ID.&quot;
+  validation {
+    condition     = can(regex(&quot;^[0-9]{12}$&quot;, var.account_id))
+    error_message = &quot;account_id must contain exactly 12 digits.&quot;
+  }
+}
+
+variable &quot;bucket_prefix&quot; {
+  type        = string
+  description = &quot;Globally unique lowercase suffix used in bucket names.&quot;
+  validation {
+    condition     = can(regex(&quot;^[a-z0-9-]{3,30}$&quot;, var.bucket_prefix))
+    error_message = &quot;bucket_prefix must be 3-30 lowercase letters, numbers, or hyphens.&quot;
+  }
+}
+
+variable &quot;github_repo&quot; {
+  type        = string
+  description = &quot;GitHub owner/repository identifier; no IAM OIDC resources are created.&quot;
+  validation {
+    condition     = can(regex(&quot;^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$&quot;, var.github_repo))
+    error_message = &quot;github_repo must be in owner/repository format.&quot;
+  }
+}
+
+variable &quot;instance_type&quot; {
+  type        = string
+  description = &quot;Approved small EC2 instance type.&quot;
+  default     = &quot;t3.micro&quot;
+}
+
+variable &quot;instance_profile_name&quot; {
+  type        = string
+  description = &quot;Name of an administrator-provisioned EC2 instance profile. Terraform does not create IAM resources.&quot;
+  default     = &quot;&quot;
+}
+
+variable &quot;client_cidr&quot; {
+  type        = string
+  description = &quot;Approved CIDR allowed to access the website.&quot;
+  validation {
+    condition     = can(cidrnetmask(var.client_cidr))
+    error_message = &quot;client_cidr must be a valid CIDR, for example 203.0.113.10/32.&quot;
+  }
+}
+</code></pre></details><details class="source" id="src-infra/workload/network.tf"><summary>Complete source: <code>infra/workload/network.tf</code></summary><pre><code class="language-tf">resource &quot;aws_vpc&quot; &quot;service&quot; {
+  cidr_block           = &quot;10.20.0.0/16&quot;
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+  tags                 = { Name = &quot;servicedesk-vpc&quot; }
+}
+
+resource &quot;aws_internet_gateway&quot; &quot;service&quot; {
+  vpc_id = aws_vpc.service.id
+  tags   = { Name = &quot;servicedesk-igw&quot; }
+}
+
+resource &quot;aws_subnet&quot; &quot;public&quot; {
+  vpc_id                  = aws_vpc.service.id
+  cidr_block              = &quot;10.20.1.0/24&quot;
+  map_public_ip_on_launch = true
+  tags                    = { Name = &quot;servicedesk-public-subnet&quot; }
+}
+
+resource &quot;aws_route_table&quot; &quot;public&quot; {
+  vpc_id = aws_vpc.service.id
+  route {
+    cidr_block = &quot;0.0.0.0/0&quot;
+    gateway_id = aws_internet_gateway.service.id
+  }
+  tags = { Name = &quot;servicedesk-public-route&quot; }
+}
+
+resource &quot;aws_route_table_association&quot; &quot;public&quot; {
+  subnet_id      = aws_subnet.public.id
+  route_table_id = aws_route_table.public.id
+}
+</code></pre></details><details class="source" id="src-infra/workload/security.tf"><summary>Complete source: <code>infra/workload/security.tf</code></summary><pre><code class="language-tf">resource &quot;aws_security_group&quot; &quot;service&quot; {
+  name        = &quot;servicedesk-web&quot;
+  description = &quot;Approved ServiceDesk web access&quot;
+  vpc_id      = aws_vpc.service.id
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = &quot;tcp&quot;
+    cidr_blocks = [var.client_cidr]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = &quot;-1&quot;
+    cidr_blocks = [&quot;0.0.0.0/0&quot;]
+  }
+}
+</code></pre></details><details class="source" id="src-infra/workload/ec2.tf"><summary>Complete source: <code>infra/workload/ec2.tf</code></summary><pre><code class="language-tf">data &quot;aws_ami&quot; &quot;amazon_linux&quot; {
+  most_recent = true
+  owners      = [&quot;amazon&quot;]
+  filter {
+    name   = &quot;name&quot;
+    values = [&quot;al2023-ami-*-x86_64&quot;]
+  }
+}
+
+resource &quot;aws_instance&quot; &quot;service&quot; {
+  ami                         = data.aws_ami.amazon_linux.id
+  instance_type               = var.instance_type
+  subnet_id                   = aws_subnet.public.id
+  vpc_security_group_ids      = [aws_security_group.service.id]
+  associate_public_ip_address = true
+  iam_instance_profile        = var.instance_profile_name != &quot;&quot; ? var.instance_profile_name : null
+  user_data                   = file(&quot;${path.module}/user-data.sh&quot;)
+
+  root_block_device {
+    volume_type           = &quot;gp3&quot;
+    volume_size           = 20
+    encrypted             = true
+    delete_on_termination = true
+  }
+
+  tags = { Name = &quot;servicedesk-pro-v1&quot; }
+}
+</code></pre></details><details class="source" id="src-infra/workload/s3.tf"><summary>Complete source: <code>infra/workload/s3.tf</code></summary><pre><code class="language-tf">locals {
+  private_bucket_suffix = var.bucket_prefix
+}
+
+resource &quot;aws_s3_bucket&quot; &quot;releases&quot; {
+  bucket = &quot;servicedesk-releases-${local.private_bucket_suffix}&quot;
+}
+
+resource &quot;aws_s3_bucket&quot; &quot;evidence&quot; {
+  bucket = &quot;servicedesk-evidence-${local.private_bucket_suffix}&quot;
+}
+
+resource &quot;aws_s3_bucket_versioning&quot; &quot;releases&quot; {
+  bucket = aws_s3_bucket.releases.id
+  versioning_configuration { status = &quot;Enabled&quot; }
+}
+
+resource &quot;aws_s3_bucket_versioning&quot; &quot;evidence&quot; {
+  bucket = aws_s3_bucket.evidence.id
+  versioning_configuration { status = &quot;Enabled&quot; }
+}
+
+resource &quot;aws_s3_bucket_server_side_encryption_configuration&quot; &quot;releases&quot; {
+  bucket = aws_s3_bucket.releases.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = &quot;AES256&quot;
+    }
+  }
+}
+
+resource &quot;aws_s3_bucket_server_side_encryption_configuration&quot; &quot;evidence&quot; {
+  bucket = aws_s3_bucket.evidence.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = &quot;AES256&quot;
+    }
+  }
+}
+
+resource &quot;aws_s3_bucket_public_access_block&quot; &quot;releases&quot; {
+  bucket                  = aws_s3_bucket.releases.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource &quot;aws_s3_bucket_public_access_block&quot; &quot;evidence&quot; {
+  bucket                  = aws_s3_bucket.evidence.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+</code></pre></details><details class="source" id="src-infra/workload/outputs.tf"><summary>Complete source: <code>infra/workload/outputs.tf</code></summary><pre><code class="language-tf">output &quot;ec2_instance_id&quot; {
+  value = aws_instance.service.id
+}
+
+output &quot;ec2_public_ip&quot; {
+  value = aws_instance.service.public_ip
+}
+
+output &quot;ec2_public_dns&quot; {
+  value = aws_instance.service.public_dns
+}
+
+output &quot;website_url&quot; {
+  value = &quot;http://${aws_instance.service.public_dns}&quot;
+}
+
+output &quot;aws_region&quot; {
+  value = var.aws_region
+}
+
+output &quot;vpc_id&quot; {
+  value = aws_vpc.service.id
+}
+
+output &quot;subnet_id&quot; {
+  value = aws_subnet.public.id
+}
+
+output &quot;security_group_id&quot; {
+  value = aws_security_group.service.id
+}
+
+output &quot;state_bucket_name&quot; {
+  value = &quot;servicedesk-tfstate-${var.bucket_prefix}&quot;
+}
+
+output &quot;releases_bucket_name&quot; {
+  value = aws_s3_bucket.releases.id
+}
+
+output &quot;evidence_bucket_name&quot; {
+  value = aws_s3_bucket.evidence.id
+}
+</code></pre></details><details class="source" id="src-infra/workload/user-data.sh"><summary>Complete source: <code>infra/workload/user-data.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+set -euo pipefail
+
+dnf update -y
+dnf install -y nginx awscli unzip curl
+
+mkdir -p /var/www/servicedesk/releases
+systemctl enable nginx
+systemctl start nginx
+
+cat &gt; /etc/nginx/conf.d/servicedesk.conf &lt;&lt;&#x27;NGINX&#x27;
+log_format servicedesk &#x27;$remote_addr - $remote_user [$time_local] &quot;$request&quot; &#x27;
+                       &#x27;$status $body_bytes_sent request_time=$request_time&#x27;;
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    root /var/www/servicedesk/current;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    access_log /var/log/nginx/servicedesk-access.log servicedesk;
+    error_log /var/log/nginx/servicedesk-error.log warn;
+}
+NGINX
+
+nginx -t
+systemctl reload nginx
+
+if systemctl list-unit-files amazon-ssm-agent.service --no-legend | grep -q amazon-ssm-agent; then
+  systemctl enable --now amazon-ssm-agent
+fi
+</code></pre></details><details class="source" id="src-infra/workload/terraform.tfvars.example"><summary>Complete source: <code>infra/workload/terraform.tfvars.example</code></summary><pre><code class="language-example">aws_region    = &quot;ap-south-1&quot;
+account_id    = &quot;&lt;AWS_ACCOUNT_ID&gt;&quot;
+bucket_prefix = &quot;&lt;BUCKET_PREFIX&gt;&quot;
+github_repo   = &quot;mk27mk27/servicedesk-pro&quot;
+instance_type = &quot;t3.micro&quot;
+instance_profile_name = &quot;&quot;
+
+# Required: set only the client CIDR approved by your sandbox administrator.
+# Example format: client_cidr = &quot;203.0.113.10/32&quot;
+</code></pre></details><section class="card" id="execution-steps"><h2>Nisha's detailed Terraform and deployment procedure</h2><p>The step-by-step guide covers clone/branch/PR, state bootstrap, workload formatting/validation/plan, approval-gated apply, EC2 verification, exact three-bucket checks, deployment handoff, and cleanup.</p><p><a href="nisha-terraform-deployment.html">Open Nisha's Terraform and deployment guide</a></p><p>Important: bootstrap the state bucket first; reconcile existing AWS resources and state before any plan/apply. Terraform must not create/modify IAM. Apply/destroy requires explicit administrator approval.</p></section><p class="footer">Generated from repository source. Review current AWS approvals and status before operational changes.</p></main></div></body></html>

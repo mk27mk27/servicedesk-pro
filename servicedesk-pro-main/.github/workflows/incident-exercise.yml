@@ -1,0 +1,86 @@
+name: Isolated v2.0.0 Incident Verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_exercise:
+        description: "Type APPROVED only after the isolated exercise URL is approved and running v2.0.0"
+        required: true
+        type: string
+      isolated_url:
+        description: "Exact isolated exercise URL; never enter a production/shared URL"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify-isolated-exercise:
+    if: inputs.approved_exercise == 'APPROVED'
+    runs-on: ubuntu-latest
+    environment:
+      name: isolated-incident-exercise
+    env:
+      BASE_URL: ${{ inputs.isolated_url }}
+      SERVICEDESK_INCIDENT_EXERCISE: APPROVED
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - name: Confirm the URL belongs to the administrator-approved isolated domain
+        env:
+          ISOLATED_URL: ${{ inputs.isolated_url }}
+          ISOLATED_HOST_SUFFIX: ${{ vars.ISOLATED_HOST_SUFFIX }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          url = urlparse(os.environ["ISOLATED_URL"])
+          suffix = os.environ.get("ISOLATED_HOST_SUFFIX", "").strip().lower().lstrip(".")
+          host = (url.hostname or "").lower()
+          if url.scheme != "https" or not suffix or not (host == suffix or host.endswith("." + suffix)):
+              raise SystemExit("Refusing non-HTTPS URL or host outside the approved isolated suffix.")
+          print("Approved isolated host:", host)
+          PY
+      - run: npx playwright install --with-deps chromium
+      - name: Assert expected v2.0.0 failure and capture browser telemetry
+        id: exercise
+        run: npm run test:incident-exercise
+      - name: Run normal business smoke (failure is expected for this exercise)
+        id: failed-verification
+        run: npm run test:deployment
+      - name: Record incident verification outcome
+        if: always()
+        env:
+          EXERCISE_OUTCOME: ${{ steps.exercise.outcome }}
+          VERIFICATION_OUTCOME: ${{ steps.failed-verification.outcome }}
+          ISOLATED_URL: ${{ inputs.isolated_url }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          outcome = {
+              "release": "v2.0.0",
+              "environment": "isolated-incident-exercise",
+              "urlHost": os.environ["ISOLATED_URL"].split("/")[2] if "/" in os.environ["ISOLATED_URL"] else "unparsed",
+              "exerciseAssertion": os.environ.get("EXERCISE_OUTCOME"),
+              "postDeploymentVerification": "failed-expected" if os.environ.get("VERIFICATION_OUTCOME") == "failure" else os.environ.get("VERIFICATION_OUTCOME"),
+              "recordedAtUtc": datetime.now(timezone.utc).isoformat()
+          }
+          Path("incident-exercise-result.json").write_text(json.dumps(outcome, indent=2) + "\n", encoding="utf-8")
+          PY
+      - name: Archive sanitized exercise evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-v2.0.0-incident-evidence
+          path: |
+            incident-exercise-result.json
+            test-results/
+            playwright-report/
+          if-no-files-found: warn
+          retention-days: 30

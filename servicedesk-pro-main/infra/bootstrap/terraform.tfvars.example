@@ -1,0 +1,3 @@
+aws_region   = "ap-south-1"
+account_id   = "868859238853"
+bucket_prefix = "servicedeskpro-team4-2026"
