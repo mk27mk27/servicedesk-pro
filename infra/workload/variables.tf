@@ -37,6 +37,12 @@ variable "instance_type" {
   default     = "t3.micro"
 }
 
+variable "instance_profile_name" {
+  type        = string
+  description = "Name of an administrator-provisioned EC2 instance profile. Terraform does not create IAM resources."
+  default     = ""
+}
+
 variable "client_cidr" {
   type        = string
   description = "Approved CIDR allowed to access the website."

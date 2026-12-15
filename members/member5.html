@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Complete monitoring configuration and telemetry source with clear separation between local preparation and live evidence."><title>member5 — Mano</title><style>
+:root{color-scheme:light;--ink:#17243a;--muted:#52647d;--paper:#f4f7fb;--card:#fff;--line:#d7e0ed;--blue:#135bb8;--navy:#0b1c34;--green:#147d64;--code:#0c1729;--codeink:#e7edf7}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue)}.top{background:linear-gradient(120deg,#0b1c34,#174b81);color:white;padding:2.5rem max(1.2rem,calc((100vw - 1100px)/2))}.top p{color:#d7e8ff;max-width:850px}.top h1{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin:.3rem 0}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:.78rem;color:#91c8ff}.layout{max-width:1100px;margin:1.5rem auto;padding:0 1rem;display:grid;grid-template-columns:230px minmax(0,1fr);gap:1.3rem}.toc{align-self:start;position:sticky;top:1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem}.toc strong{display:block;margin-bottom:.5rem}.toc a{display:block;padding:.28rem 0;text-decoration:none;font-size:.92rem}.content{min-width:0}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.35rem;margin:0 0 1rem;box-shadow:0 4px 16px #16304c0a}.card h2{margin:.05rem 0 .7rem;font-size:1.45rem}.card h3{margin:1rem 0 .35rem}.tag{display:inline-block;background:#e8f1ff;color:#174b81;border-radius:20px;padding:.2rem .65rem;font-weight:700;font-size:.8rem}pre{overflow:auto;background:var(--code);color:var(--codeink);border-radius:10px;padding:1rem;line-height:1.5;tab-size:2;white-space:pre}.source{border:1px solid var(--line);border-radius:12px;margin:1rem 0;overflow:hidden}.source summary{cursor:pointer;padding:.75rem 1rem;background:#edf3fa;font-weight:700}.source pre{margin:0;border-radius:0;max-height:70vh}.note{border-left:4px solid #e19c22;background:#fff8e9;padding:.8rem 1rem;border-radius:6px}.ok{border-left-color:var(--green);background:#effaf6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}.tile{border:1px solid var(--line);border-radius:10px;padding:.85rem}.footer{text-align:center;color:var(--muted);padding:2rem}.skip{position:absolute;left:-10000px}.skip:focus{left:1rem;top:1rem;background:white;padding:.5rem;z-index:5}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.toc{position:static}.toc a{display:inline-block;margin-right:.65rem}.top{padding:1.8rem 1rem}.card{padding:1rem}}
+@media print{body{background:white;font-size:11pt}.top{background:white;color:#111;padding:0 0 1rem}.top p,.eyebrow{color:#333}.layout{display:block;max-width:none;margin:0;padding:0}.toc{display:none}.card{box-shadow:none;break-inside:avoid;border-color:#aaa}.source pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#111;border-top:1px solid #aaa}.source summary{background:#eee}a{color:#111;text-decoration:none}.source{break-inside:auto}}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="eyebrow">ServiceDesk Pro · implementation handover</div><h1>member5 — Mano</h1><p>Complete monitoring configuration and telemetry source with clear separation between local preparation and live evidence.</p></header>
+<div class="layout"><aside class="toc"><strong>On this page</strong><a href="#overview">Contribution</a><a href="#section-1">Responsibilities</a><a href="#section-2">Local validation and commands</a><a href="#section-3">Security and evidence</a><a href="#section-4">Load testing</a><a href="#section-5">Project boundary</a><a href="#source-index">Source files</a><hr><a href="team-workflow.html">Team workflow</a></aside><main class="content" id="main"><section class="card" id="overview"><h2>Contribution</h2><p><span class="tag">Member 5</span> <strong>Mano</strong> · Observability preparation and optional browser telemetry</p><p>Owns local observability stack preparation, telemetry integration, target configuration, and monitoring documentation. This material is not evidence that production monitoring is operating.</p><div class="note ok">Complete monitoring configuration and telemetry source with clear separation between local preparation and live evidence. Source listings below are the complete contents of the selected tracked implementation files, with account identifiers and bucket prefixes replaced by placeholders where present.</div></section><section class="card" id="section-1"><h2>Responsibilities</h2><p>Prepare local Prometheus, Grafana, Loki, Tempo, Blackbox Exporter and related configuration; make browser telemetry optional; prepare host metrics/log collection using approved restricted connectivity.</p></section><section class="card" id="section-2"><h2>Local validation and commands</h2><pre><code># Review config first, then validate/start local services
+docker compose -f monitoring/docker-compose.yml config
+docker compose -f monitoring/docker-compose.yml up -d
+docker compose -f monitoring/docker-compose.yml ps
+
+# Generate targets only from approved live outputs
+WEBSITE_URL=&quot;https://&lt;approved-host&gt;&quot; \
+NODE_EXPORTER_TARGET=&quot;&lt;approved-restricted-target&gt;&quot; \
+bash scripts/configure-monitoring.sh
+
+# Stop the local stack when done
+docker compose -f monitoring/docker-compose.yml down</code></pre></section><section class="card" id="section-3"><h2>Security and evidence</h2><p>Do not expose Prometheus, Node Exporter, Loki, Tempo, or Blackbox ports publicly. Use only approved restricted tunnel/VPN/SSM connectivity. Browser telemetry remains disabled until an authorized collector is reachable. Confirm real Prometheus targets, probes, logs, traces, and dashboard queries before claiming monitoring is operational.</p></section><section class="card" id="section-4"><h2>Load testing</h2><p>Run k6 only against an approved target, with an explicitly bounded workload and administrator approval. Never run load tests against an arbitrary public system. Capture actual measurements; do not invent results.</p></section><section class="card" id="section-5"><h2>Project boundary</h2><p>The monitoring files are prepared locally. No live cloud monitoring endpoint, telemetry collector, or real measurements have been verified in this project status.</p></section><section class="card" id="source-index"><h2>Source files</h2><p>Expand a source listing to inspect the full file. These pages are standalone; they need no external fonts, libraries, or network access.</p></section><details class="source" id="src-js/telemetry.js"><summary>Complete source: <code>js/telemetry.js</code></summary><pre><code class="language-js">(function (global) {
+  &quot;use strict&quot;;
+
+  let endpoint = &quot;&quot;;
+  try {
+    endpoint = global.localStorage.getItem(&quot;servicedesk.telemetry.endpoint&quot;) || &quot;&quot;;
+  } catch (_) {}
+
+  function safeRecord(eventName, attributes) {
+    if (!endpoint) return;
+    try {
+      const payload = JSON.stringify({
+        event: eventName,
+        timestamp: new Date().toISOString(),
+        attributes: attributes || {}
+      });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(endpoint, new Blob([payload], { type: &quot;application/json&quot; }));
+      } else {
+        fetch(endpoint, {
+          method: &quot;POST&quot;,
+          headers: { &quot;Content-Type&quot;: &quot;application/json&quot; },
+          body: payload,
+          keepalive: true
+        }).catch(function () {});
+      }
+    } catch (_) {}
+  }
+
+  function trackPageLoad() {
+    if (global.performance &amp;&amp; global.performance.timing) {
+      safeRecord(&quot;page_load&quot;, { navigationType: &quot;document&quot;, version: &quot;1.0.0&quot; });
+    }
+  }
+
+  global.addEventListener(&quot;error&quot;, function (event) {
+    safeRecord(&quot;javascript_exception&quot;, {
+      message: String(event.message || &quot;Unknown error&quot;),
+      filename: String(event.filename || &quot;&quot;),
+      line: Number(event.lineno || 0)
+    });
+  });
+
+  global.ServiceDeskTelemetry = {
+    safeRecord,
+    trackPageLoad,
+    setEndpoint: function (value) { endpoint = value || &quot;&quot;; }
+  };
+
+  trackPageLoad();
+})(window);
+</code></pre></details><details class="source" id="src-scripts/configure-monitoring.sh"><summary>Complete source: <code>scripts/configure-monitoring.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+set -euo pipefail
+
+TEMPLATE=&quot;monitoring/prometheus/prometheus.yml.template&quot;
+OUTPUT=&quot;monitoring/prometheus/prometheus.yml&quot;
+
+: &quot;${WEBSITE_URL:?Set WEBSITE_URL from approved infrastructure outputs}&quot;
+: &quot;${NODE_EXPORTER_TARGET:?Set NODE_EXPORTER_TARGET to approved restricted EC2 address}&quot;
+
+sed \
+  -e &quot;s|__WEBSITE_URL__|${WEBSITE_URL}|g&quot; \
+  -e &quot;s|__NODE_EXPORTER_TARGET__|${NODE_EXPORTER_TARGET}|g&quot; \
+  &quot;$TEMPLATE&quot; &gt; &quot;$OUTPUT&quot;
+
+echo &quot;Generated $OUTPUT&quot;
+echo &quot;Reload monitoring services only after explicit review: docker compose -f monitoring/docker-compose.yml restart prometheus grafana&quot;
+</code></pre></details><details class="source" id="src-monitoring/docker-compose.yml"><summary>Complete source: <code>monitoring/docker-compose.yml</code></summary><pre><code class="language-yml">services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports:
+      - &quot;127.0.0.1:9090:9090&quot;
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.2.1
+    ports:
+      - &quot;127.0.0.1:3100:3100&quot;
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:2.6.1
+    ports:
+      - &quot;127.0.0.1:3200:3200&quot;
+      - &quot;127.0.0.1:4317:4317&quot;
+      - &quot;127.0.0.1:4318:4318&quot;
+    command: [&quot;-config.file=/etc/tempo/tempo-config.yml&quot;]
+    volumes:
+      - ./tempo/tempo-config.yml:/etc/tempo/tempo-config.yml:ro
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    ports:
+      - &quot;127.0.0.1:3000:3000&quot;
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    restart: unless-stopped
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.25.0
+    ports:
+      - &quot;127.0.0.1:9115:9115&quot;
+    restart: unless-stopped
+</code></pre></details><details class="source" id="src-monitoring/.env.example"><summary>Complete source: <code>monitoring/.env.example</code></summary><pre><code class="language-example">WEBSITE_URL=https://approved-ec2.example
+EC2_INSTANCE_ID=i-pending
+NODE_EXPORTER_TARGET=127.0.0.1:9100
+TELEMETRY_ENDPOINT=https://authorized-collector.example/v1/traces
+MONITORING_CONNECTIVITY_METHOD=pending-approved-tunnel
+</code></pre></details><details class="source" id="src-monitoring/prometheus/prometheus.yml.template"><summary>Complete source: <code>monitoring/prometheus/prometheus.yml.template</code></summary><pre><code class="language-template">global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alert-rules.yml
+
+scrape_configs:
+  - job_name: node
+    static_configs:
+      - targets: [&quot;__NODE_EXPORTER_TARGET__&quot;]
+
+  - job_name: blackbox
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: [&quot;__WEBSITE_URL__&quot;]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+</code></pre></details><details class="source" id="src-monitoring/prometheus/alert-rules.yml"><summary>Complete source: <code>monitoring/prometheus/alert-rules.yml</code></summary><pre><code class="language-yml">groups:
+  - name: servicedesk-baseline
+    rules:
+      - alert: WebsiteUnavailable
+        expr: probe_success == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: &quot;ServiceDesk website probe is failing&quot;
+      - alert: NodeExporterTargetDown
+        expr: up{job=&quot;node&quot;} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: &quot;EC2 Node Exporter target is unreachable&quot;
+</code></pre></details><details class="source" id="src-monitoring/grafana/provisioning/datasources.yml"><summary>Complete source: <code>monitoring/grafana/provisioning/datasources.yml</code></summary><pre><code class="language-yml">apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+  - name: Loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+  - name: Tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+</code></pre></details><details class="source" id="src-monitoring/grafana/provisioning/alerting.yml"><summary>Complete source: <code>monitoring/grafana/provisioning/alerting.yml</code></summary><pre><code class="language-yml">apiVersion: 1
+groups:
+  - orgId: 1
+    name: ServiceDesk notifications
+    folder: ServiceDesk
+    interval: 5m
+    rules: []
+</code></pre></details><details class="source" id="src-monitoring/grafana/dashboards/servicedesk.json"><summary>Complete source: <code>monitoring/grafana/dashboards/servicedesk.json</code></summary><pre><code class="language-json">{
+  &quot;annotations&quot;: {&quot;list&quot;: []},
+  &quot;editable&quot;: true,
+  &quot;panels&quot;: [
+    {&quot;title&quot;:&quot;Website availability&quot;,&quot;type&quot;:&quot;stat&quot;,&quot;gridPos&quot;:{&quot;h&quot;:8,&quot;w&quot;:8,&quot;x&quot;:0,&quot;y&quot;:0},&quot;targets&quot;:[],&quot;description&quot;:&quot;Configure Prometheus probe_success&quot;},
+    {&quot;title&quot;:&quot;Probe duration&quot;,&quot;type&quot;:&quot;timeseries&quot;,&quot;gridPos&quot;:{&quot;h&quot;:8,&quot;w&quot;:8,&quot;x&quot;:8,&quot;y&quot;:0},&quot;targets&quot;:[],&quot;description&quot;:&quot;Configure Prometheus probe_duration_seconds&quot;},
+    {&quot;title&quot;:&quot;EC2 CPU&quot;,&quot;type&quot;:&quot;timeseries&quot;,&quot;gridPos&quot;:{&quot;h&quot;:8,&quot;w&quot;:8,&quot;x&quot;:16,&quot;y&quot;:0},&quot;targets&quot;:[]},
+    {&quot;title&quot;:&quot;EC2 memory&quot;,&quot;type&quot;:&quot;timeseries&quot;,&quot;gridPos&quot;:{&quot;h&quot;:8,&quot;w&quot;:8,&quot;x&quot;:0,&quot;y&quot;:8},&quot;targets&quot;:[]},
+    {&quot;title&quot;:&quot;EC2 disk&quot;,&quot;type&quot;:&quot;timeseries&quot;,&quot;gridPos&quot;:{&quot;h&quot;:8,&quot;w&quot;:8,&quot;x&quot;:8,&quot;y&quot;:8},&quot;targets&quot;:[]},
+    {&quot;title&quot;:&quot;EC2 network&quot;,&quot;type&quot;:&quot;timeseries&quot;,&quot;gridPos&quot;:{&quot;h&quot;:8,&quot;w&quot;:8,&quot;x&quot;:16,&quot;y&quot;:8},&quot;targets&quot;:[]},
+    {&quot;title&quot;:&quot;Nginx logs&quot;,&quot;type&quot;:&quot;logs&quot;,&quot;gridPos&quot;:{&quot;h&quot;:8,&quot;w&quot;:12,&quot;x&quot;:0,&quot;y&quot;:16},&quot;targets&quot;:[]},
+    {&quot;title&quot;:&quot;Browser traces&quot;,&quot;type&quot;:&quot;traces&quot;,&quot;gridPos&quot;:{&quot;h&quot;:8,&quot;w&quot;:12,&quot;x&quot;:12,&quot;y&quot;:16},&quot;targets&quot;:[]}
+  ],
+  &quot;schemaVersion&quot;: 39,
+  &quot;title&quot;: &quot;ServiceDesk Pro v1.0.0&quot;,
+  &quot;uid&quot;: &quot;servicedesk-v1&quot;,
+  &quot;version&quot;: 1
+}
+</code></pre></details><details class="source" id="src-monitoring/loki/loki-config.yml"><summary>Complete source: <code>monitoring/loki/loki-config.yml</code></summary><pre><code class="language-yml">auth_enabled: false
+server:
+  http_listen_port: 3100
+common:
+  path: /tmp/loki
+  storage:
+    filesystem:
+      chunks_directory: /tmp/loki/chunks
+      rules_directory: /tmp/loki/rules
+  replication_factor: 1
+schema_config:
+  configs:
+    - from: &quot;2024-01-01&quot;
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+ruler:
+  alertmanager_url: http://localhost:9093
+</code></pre></details><details class="source" id="src-monitoring/tempo/tempo-config.yml"><summary>Complete source: <code>monitoring/tempo/tempo-config.yml</code></summary><pre><code class="language-yml">server:
+  http_listen_port: 3200
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        http:
+        grpc:
+
+storage:
+  trace:
+    backend: local
+    local:
+      path: /tmp/tempo/traces
+    wal:
+      path: /tmp/tempo/wal
+</code></pre></details><details class="source" id="src-monitoring/alloy/config.alloy"><summary>Complete source: <code>monitoring/alloy/config.alloy</code></summary><pre><code class="language-alloy">// Replace the Loki endpoint only with an approved collector endpoint.
+local.file_match &quot;nginx_access&quot; {
+  path_targets = [{&quot;__path__&quot; = &quot;/var/log/nginx/servicedesk-access.log&quot;}]
+}
+
+loki.source.file &quot;nginx_access&quot; {
+  targets    = local.file_match.nginx_access.targets
+  forward_to = [loki.write.local.receiver]
+}
+
+local.file_match &quot;nginx_error&quot; {
+  path_targets = [{&quot;__path__&quot; = &quot;/var/log/nginx/servicedesk-error.log&quot;}]
+}
+
+loki.source.file &quot;nginx_error&quot; {
+  targets    = local.file_match.nginx_error.targets
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write &quot;local&quot; {
+  endpoint {
+    url = &quot;http://loki:3100/loki/api/v1/push&quot;
+  }
+}
+</code></pre></details><details class="source" id="src-monitoring/k6/load-test.js"><summary>Complete source: <code>monitoring/k6/load-test.js</code></summary><pre><code class="language-js">import http from &quot;k6/http&quot;;
+import { check, sleep } from &quot;k6&quot;;
+
+const target = __ENV.WEBSITE_URL || &quot;http://127.0.0.1&quot;;
+
+export const options = {
+  vus: 5,
+  duration: &quot;30s&quot;,
+  thresholds: {
+    http_req_failed: [&quot;rate&lt;0.05&quot;]
+  }
+};
+
+export default function () {
+  const response = http.get(target);
+  check(response, { &quot;status is 200&quot;: (r) =&gt; r.status === 200 });
+  sleep(1);
+}
+</code></pre></details><details class="source" id="src-docs/monitoring-guide.md"><summary>Complete source: <code>docs/monitoring-guide.md</code></summary><pre><code class="language-md"># Monitoring Guide
+
+Start local monitoring only after reviewing the generated Prometheus configuration:
+
+```bash
+docker compose -f monitoring/docker-compose.yml up -d
+```
+
+Generate configuration from approved infrastructure outputs:
+
+```bash
+WEBSITE_URL=&lt;approved-url&gt; NODE_EXPORTER_TARGET=&lt;approved-target&gt; \
+  bash scripts/configure-monitoring.sh
+```
+
+Do not expose Prometheus, Node Exporter, Loki, Tempo, or Blackbox ports publicly. Browser telemetry requires an authorized reachable collector endpoint.
+</code></pre></details><p class="footer">Generated from repository source. Review current AWS approvals and status before operational changes.</p></main></div></body></html>

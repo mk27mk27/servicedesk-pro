@@ -4,6 +4,7 @@ playwright-report/
 .env
 *.tfstate
 *.tfstate.*
+terraform.tfstate.d/
 *.tfvars
 *.tfvars.json
 backend.hcl

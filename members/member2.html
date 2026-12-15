@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="The client-side ticket workflow and its Playwright test coverage, included as complete source listings."><title>member2 — Abinaya</title><style>
+:root{color-scheme:light;--ink:#17243a;--muted:#52647d;--paper:#f4f7fb;--card:#fff;--line:#d7e0ed;--blue:#135bb8;--navy:#0b1c34;--green:#147d64;--code:#0c1729;--codeink:#e7edf7}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue)}.top{background:linear-gradient(120deg,#0b1c34,#174b81);color:white;padding:2.5rem max(1.2rem,calc((100vw - 1100px)/2))}.top p{color:#d7e8ff;max-width:850px}.top h1{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin:.3rem 0}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:.78rem;color:#91c8ff}.layout{max-width:1100px;margin:1.5rem auto;padding:0 1rem;display:grid;grid-template-columns:230px minmax(0,1fr);gap:1.3rem}.toc{align-self:start;position:sticky;top:1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem}.toc strong{display:block;margin-bottom:.5rem}.toc a{display:block;padding:.28rem 0;text-decoration:none;font-size:.92rem}.content{min-width:0}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.35rem;margin:0 0 1rem;box-shadow:0 4px 16px #16304c0a}.card h2{margin:.05rem 0 .7rem;font-size:1.45rem}.card h3{margin:1rem 0 .35rem}.tag{display:inline-block;background:#e8f1ff;color:#174b81;border-radius:20px;padding:.2rem .65rem;font-weight:700;font-size:.8rem}pre{overflow:auto;background:var(--code);color:var(--codeink);border-radius:10px;padding:1rem;line-height:1.5;tab-size:2;white-space:pre}.source{border:1px solid var(--line);border-radius:12px;margin:1rem 0;overflow:hidden}.source summary{cursor:pointer;padding:.75rem 1rem;background:#edf3fa;font-weight:700}.source pre{margin:0;border-radius:0;max-height:70vh}.note{border-left:4px solid #e19c22;background:#fff8e9;padding:.8rem 1rem;border-radius:6px}.ok{border-left-color:var(--green);background:#effaf6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}.tile{border:1px solid var(--line);border-radius:10px;padding:.85rem}.footer{text-align:center;color:var(--muted);padding:2rem}.skip{position:absolute;left:-10000px}.skip:focus{left:1rem;top:1rem;background:white;padding:.5rem;z-index:5}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.toc{position:static}.toc a{display:inline-block;margin-right:.65rem}.top{padding:1.8rem 1rem}.card{padding:1rem}}
+@media print{body{background:white;font-size:11pt}.top{background:white;color:#111;padding:0 0 1rem}.top p,.eyebrow{color:#333}.layout{display:block;max-width:none;margin:0;padding:0}.toc{display:none}.card{box-shadow:none;break-inside:avoid;border-color:#aaa}.source pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#111;border-top:1px solid #aaa}.source summary{background:#eee}a{color:#111;text-decoration:none}.source{break-inside:auto}}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="eyebrow">ServiceDesk Pro · implementation handover</div><h1>member2 — Abinaya</h1><p>The client-side ticket workflow and its Playwright test coverage, included as complete source listings.</p></header>
+<div class="layout"><aside class="toc"><strong>On this page</strong><a href="#overview">Contribution</a><a href="#section-1">Responsibilities</a><a href="#section-2">Workflow behavior</a><a href="#section-3">Linux setup and checks</a><a href="#section-4">Requirement boundary</a><a href="#source-index">Source files</a><hr><a href="team-workflow.html">Team workflow</a></aside><main class="content" id="main"><section class="card" id="overview"><h2>Contribution</h2><p><span class="tag">Member 2</span> <strong>Abinaya</strong> · Ticket operations, validation, storage, lifecycle, and tests</p><p>Owns the ticket domain behavior: validating submissions, generating confirmations, persisting and reading tickets, enforcing lifecycle transitions, and verifying behavior with browser tests.</p><div class="note ok">The client-side ticket workflow and its Playwright test coverage, included as complete source listings. Source listings below are the complete contents of the selected tracked implementation files, with account identifiers and bucket prefixes replaced by placeholders where present.</div></section><section class="card" id="section-1"><h2>Responsibilities</h2><p>Keep ticket creation and state changes deterministic and accessible; protect against invalid input and malformed localStorage; maintain tests that assert expected user-visible behavior.</p></section><section class="card" id="section-2"><h2>Workflow behavior</h2><p>A valid submission receives a unique confirmation reference and is saved locally. Invalid fields show accessible errors. The list supports filtering, and status changes follow only the transitions encoded by the lifecycle module. A reload reads the saved tickets.</p></section><section class="card" id="section-3"><h2>Linux setup and checks</h2><p># From the repository root
+npm ci
+npm run validate:js
+npm run validate:json
+npx playwright install chromium
+npm test
+# Optional focused run
+npx playwright test tests/ticket.spec.js tests/validation.spec.js</p></section><section class="card" id="section-4"><h2>Requirement boundary</h2><p>This is browser-local demonstration data, not a production ticket backend. The test suite verifies behavior locally; it does not demonstrate AWS deployment or multi-user persistence.</p></section><section class="card" id="source-index"><h2>Source files</h2><p>Expand a source listing to inspect the full file. These pages are standalone; they need no external fonts, libraries, or network access.</p></section><details class="source" id="src-js/tickets.js"><summary>Complete source: <code>js/tickets.js</code></summary><pre><code class="language-js">(function (global) {
+  &quot;use strict&quot;;
+
+  let categories = [];
+  let tickets = [];
+
+  function setCategories(value) {
+    categories = value;
+  }
+
+  function generateReference() {
+    let token;
+    if (global.crypto &amp;&amp; global.crypto.getRandomValues) {
+      const bytes = new Uint32Array(1);
+      global.crypto.getRandomValues(bytes);
+      token = bytes[0].toString(36).toUpperCase();
+    } else {
+      token = Math.random().toString(36).slice(2).toUpperCase();
+    }
+    return &quot;SDP-&quot; + token.padStart(6, &quot;0&quot;).slice(0, 8);
+  }
+
+  function loadTickets() {
+    tickets = ServiceDeskStorage.readTickets();
+    return tickets;
+  }
+
+  function saveTickets() {
+    return ServiceDeskStorage.writeTickets(tickets);
+  }
+
+  function statusClass(status) {
+    return &quot;status-&quot; + status.toLowerCase().replace(/\s+/g, &quot;-&quot;);
+  }
+
+  function escapeText(value) {
+    return String(value);
+  }
+
+  function createTicket(values) {
+    if (!ServiceDeskValidation.validateTicket(values, categories)) {
+      ServiceDeskTelemetry.safeRecord(&quot;ticket_submission_failure&quot;, { reason: &quot;validation&quot; });
+      return { ok: false };
+    }
+
+    let reference;
+    do {
+      reference = generateReference();
+    } while (tickets.some(function (ticket) { return ticket.reference === reference; }));
+
+    const timestamp = new Date().toISOString();
+    const ticket = {
+      reference: reference,
+      employeeId: values.employeeId.trim().toUpperCase(),
+      category: values.category,
+      subject: values.subject.trim(),
+      description: values.description.trim(),
+      impact: values.impact,
+      status: &quot;Open&quot;,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      history: [{ status: &quot;Open&quot;, timestamp: timestamp }]
+    };
+
+    tickets.push(ticket);
+    if (!saveTickets()) {
+      tickets.pop();
+      ServiceDeskTelemetry.safeRecord(&quot;ticket_submission_failure&quot;, { reason: &quot;storage&quot; });
+      return { ok: false, storageError: true };
+    }
+
+    ServiceDeskTelemetry.safeRecord(&quot;ticket_submission_success&quot;, {
+      reference: reference,
+      category: ticket.category,
+      impact: ticket.impact
+    });
+    return { ok: true, ticket: ticket };
+  }
+
+  function getCategoryName(categoryId) {
+    const category = categories.find(function (item) { return item.id === categoryId; });
+    return category ? category.name : categoryId;
+  }
+
+  function formatDate(value) {
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? &quot;Unknown&quot; : date.toLocaleString();
+  }
+
+  function renderConfirmation(ticket) {
+    const container = document.getElementById(&quot;confirmation&quot;);
+    container.replaceChildren();
+
+    const heading = document.createElement(&quot;h1&quot;);
+    heading.id = &quot;confirmation-heading&quot;;
+    heading.className = &quot;success&quot;;
+    heading.textContent = &quot;Ticket submitted&quot;;
+    const ref = document.createElement(&quot;p&quot;);
+    ref.innerHTML = &quot;&lt;strong&gt;Ticket reference:&lt;/strong&gt; &quot;;
+    ref.append(document.createTextNode(ticket.reference));
+
+    const grid = document.createElement(&quot;dl&quot;);
+    grid.className = &quot;detail-grid&quot;;
+    [
+      [&quot;Employee ID&quot;, ticket.employeeId],
+      [&quot;Category&quot;, getCategoryName(ticket.category)],
+      [&quot;Subject&quot;, ticket.subject],
+      [&quot;Description&quot;, ticket.description],
+      [&quot;Impact&quot;, ticket.impact],
+      [&quot;Created&quot;, formatDate(ticket.createdAt)],
+      [&quot;Status&quot;, ticket.status]
+    ].forEach(function (item) {
+      const dt = document.createElement(&quot;dt&quot;);
+      dt.textContent = item[0];
+      const dd = document.createElement(&quot;dd&quot;);
+      dd.textContent = escapeText(item[1]);
+      grid.append(dt, dd);
+    });
+
+    const actions = document.createElement(&quot;div&quot;);
+    actions.className = &quot;hero-actions&quot;;
+    const viewButton = document.createElement(&quot;button&quot;);
+    viewButton.type = &quot;button&quot;;
+    viewButton.className = &quot;button primary&quot;;
+    viewButton.textContent = &quot;View My Tickets&quot;;
+    viewButton.dataset.view = &quot;tickets&quot;;
+    const anotherButton = document.createElement(&quot;button&quot;);
+    anotherButton.type = &quot;button&quot;;
+    anotherButton.className = &quot;button secondary&quot;;
+    anotherButton.textContent = &quot;Create Another Ticket&quot;;
+    anotherButton.dataset.view = &quot;create&quot;;
+    actions.append(viewButton, anotherButton);
+
+    container.append(heading, ref, grid, actions);
+  }
+
+  function filterTickets(filters) {
+    const reference = (filters.reference || &quot;&quot;).trim().toUpperCase();
+    return tickets.filter(function (ticket) {
+      const categoryMatch = !filters.category || ticket.category === filters.category;
+      const statusMatch = !filters.status || ticket.status === filters.status;
+      const referenceMatch = !reference || ticket.reference.toUpperCase().includes(reference);
+      return categoryMatch &amp;&amp; statusMatch &amp;&amp; referenceMatch;
+    });
+  }
+
+  function ticketCard(ticket, includeTransition) {
+    const card = document.createElement(&quot;article&quot;);
+    card.className = &quot;ticket-card&quot;;
+
+    const titleArea = document.createElement(&quot;div&quot;);
+    const heading = document.createElement(&quot;h3&quot;);
+    heading.textContent = ticket.reference;
+    const subject = document.createElement(&quot;div&quot;);
+    subject.textContent = ticket.subject;
+    titleArea.append(heading, subject);
+
+    const category = document.createElement(&quot;div&quot;);
+    category.textContent = getCategoryName(ticket.category);
+    category.className = &quot;ticket-meta&quot;;
+
+    const impact = document.createElement(&quot;div&quot;);
+    impact.className = &quot;impact&quot;;
+    impact.textContent = ticket.impact + &quot; impact&quot;;
+
+    const status = document.createElement(&quot;span&quot;);
+    status.className = &quot;status &quot; + statusClass(ticket.status);
+    status.textContent = ticket.status;
+
+    const actions = document.createElement(&quot;div&quot;);
+    const details = document.createElement(&quot;button&quot;);
+    details.type = &quot;button&quot;;
+    details.className = &quot;text-button&quot;;
+    details.textContent = &quot;View details&quot;;
+    details.dataset.ticketDetails = ticket.reference;
+    actions.append(details);
+
+    if (includeTransition) {
+      const next = ServiceDeskLifecycle.getNextStatus(ticket.status);
+      if (next) {
+        const transition = document.createElement(&quot;button&quot;);
+        transition.type = &quot;button&quot;;
+        transition.className = &quot;text-button&quot;;
+        transition.textContent = &quot;Move to &quot; + next;
+        transition.dataset.ticketTransition = ticket.reference;
+        actions.append(document.createElement(&quot;br&quot;), transition);
+      }
+    }
+
+    card.append(titleArea, category, impact, status, actions);
+    return card;
+  }
+
+  function renderTicketResults(filtered) {
+    const container = document.getElementById(&quot;ticket-results&quot;);
+    container.replaceChildren();
+    if (!filtered.length) {
+      const empty = document.createElement(&quot;div&quot;);
+      empty.className = &quot;empty-state&quot;;
+      empty.textContent = &quot;No tickets match the selected filters.&quot;;
+      container.append(empty);
+      return;
+    }
+    filtered
+      .slice()
+      .sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); })
+      .forEach(function (ticket) { container.append(ticketCard(ticket, true)); });
+  }
+
+  function applyFilters() {
+    renderTicketResults(filterTickets({
+      category: document.getElementById(&quot;category-filter&quot;).value,
+      status: document.getElementById(&quot;status-filter&quot;).value,
+      reference: document.getElementById(&quot;reference-filter&quot;).value
+    }));
+  }
+
+  function transition(reference) {
+    const ticket = tickets.find(function (item) { return item.reference === reference; });
+    if (!ticket) return;
+    const next = ServiceDeskLifecycle.getNextStatus(ticket.status);
+    if (!next) return;
+    const result = ServiceDeskLifecycle.transitionTicket(ticket, next);
+    if (!result.ok) {
+      global.ServiceDeskApp.showToast(&quot;Invalid status transition.&quot;);
+      return;
+    }
+    if (!saveTickets()) {
+      global.ServiceDeskApp.showToast(&quot;The status could not be saved.&quot;);
+      return;
+    }
+    applyFilters();
+    global.ServiceDeskApp.renderAll();
+  }
+
+  function renderDetails(reference) {
+    const ticket = tickets.find(function (item) { return item.reference === reference; });
+    if (!ticket) return;
+    const container = document.getElementById(&quot;ticket-details&quot;);
+    container.replaceChildren();
+
+    const heading = document.createElement(&quot;h1&quot;);
+    heading.id = &quot;details-heading&quot;;
+    heading.textContent = ticket.reference;
+    const card = document.createElement(&quot;div&quot;);
+    card.className = &quot;details-card&quot;;
+    const grid = document.createElement(&quot;dl&quot;);
+    grid.className = &quot;detail-grid&quot;;
+    [
+      [&quot;Employee ID&quot;, ticket.employeeId],
+      [&quot;Category&quot;, getCategoryName(ticket.category)],
+      [&quot;Subject&quot;, ticket.subject],
+      [&quot;Description&quot;, ticket.description],
+      [&quot;Impact&quot;, ticket.impact],
+      [&quot;Status&quot;, ticket.status],
+      [&quot;Created&quot;, formatDate(ticket.createdAt)],
+      [&quot;Last updated&quot;, formatDate(ticket.updatedAt)]
+    ].forEach(function (item) {
+      const dt = document.createElement(&quot;dt&quot;);
+      dt.textContent = item[0];
+      const dd = document.createElement(&quot;dd&quot;);
+      dd.textContent = item[1];
+      grid.append(dt, dd);
+    });
+
+    const historyHeading = document.createElement(&quot;h2&quot;);
+    historyHeading.textContent = &quot;Status history&quot;;
+    const history = document.createElement(&quot;ol&quot;);
+    history.className = &quot;history&quot;;
+    (ticket.history || []).forEach(function (entry) {
+      const li = document.createElement(&quot;li&quot;);
+      li.textContent = entry.status + &quot; - &quot; + formatDate(entry.timestamp);
+      history.append(li);
+    });
+    card.append(grid, historyHeading, history);
+    container.append(heading, card);
+  }
+
+  global.ServiceDeskTickets = {
+    setCategories,
+    loadTickets,
+    createTicket,
+    renderConfirmation,
+    applyFilters,
+    renderTicketResults,
+    filterTickets,
+    ticketCard,
+    transition,
+    renderDetails,
+    getCategoryName,
+    formatDate
+  };
+})(window);
+</code></pre></details><details class="source" id="src-js/validation.js"><summary>Complete source: <code>js/validation.js</code></summary><pre><code class="language-js">(function (global) {
+  &quot;use strict&quot;;
+
+  const EMPLOYEE_PATTERN = /^EMP-[0-9]{4}$/;
+  const IMPACT_VALUES = [&quot;Low&quot;, &quot;Medium&quot;, &quot;High&quot;];
+
+  function setError(fieldName, message) {
+    const errorId = fieldName === &quot;employeeId&quot; ? &quot;employee-id-error&quot; : fieldName + &quot;-error&quot;;
+    const error = document.getElementById(errorId);
+    const field = fieldName === &quot;impact&quot;
+      ? document.querySelector(&#x27;input[name=&quot;impact&quot;]&#x27;)
+      : document.querySelector(&#x27;[name=&quot;&#x27; + fieldName + &#x27;&quot;]&#x27;);
+    if (error) error.textContent = message;
+    if (fieldName === &quot;impact&quot;) {
+      document.querySelectorAll(&#x27;input[name=&quot;impact&quot;]&#x27;).forEach(function (input) {
+        input.setAttribute(&quot;aria-invalid&quot;, message ? &quot;true&quot; : &quot;false&quot;);
+      });
+    } else if (field) {
+      field.setAttribute(&quot;aria-invalid&quot;, message ? &quot;true&quot; : &quot;false&quot;);
+    }
+  }
+
+  function clearErrors() {
+    [&quot;employeeId&quot;, &quot;category&quot;, &quot;subject&quot;, &quot;description&quot;, &quot;impact&quot;].forEach(function (name) {
+      setError(name, &quot;&quot;);
+    });
+  }
+
+  function validateTicket(values, categories) {
+    clearErrors();
+    let valid = true;
+    const supportedCategories = categories.map(function (category) { return category.id; });
+
+    if (!EMPLOYEE_PATTERN.test(values.employeeId)) {
+      setError(&quot;employeeId&quot;, &quot;Enter a valid employee ID in the format EMP-1001.&quot;);
+      valid = false;
+    }
+    if (!supportedCategories.includes(values.category)) {
+      setError(&quot;category&quot;, &quot;Select a supported category.&quot;);
+      valid = false;
+    }
+    if (!values.subject.trim()) {
+      setError(&quot;subject&quot;, &quot;Enter a subject.&quot;);
+      valid = false;
+    }
+    if (!values.description.trim()) {
+      setError(&quot;description&quot;, &quot;Enter a description.&quot;);
+      valid = false;
+    }
+    if (!IMPACT_VALUES.includes(values.impact)) {
+      setError(&quot;impact&quot;, &quot;Select Low, Medium or High impact.&quot;);
+      valid = false;
+    }
+
+    return valid;
+  }
+
+  global.ServiceDeskValidation = { EMPLOYEE_PATTERN, IMPACT_VALUES, validateTicket, clearErrors };
+})(window);
+</code></pre></details><details class="source" id="src-js/storage.js"><summary>Complete source: <code>js/storage.js</code></summary><pre><code class="language-js">(function (global) {
+  &quot;use strict&quot;;
+
+  const STORAGE_KEY = &quot;servicedesk.tickets.v1&quot;;
+
+  function isTicket(ticket) {
+    return ticket &amp;&amp;
+      typeof ticket.reference === &quot;string&quot; &amp;&amp;
+      typeof ticket.employeeId === &quot;string&quot; &amp;&amp;
+      typeof ticket.category === &quot;string&quot; &amp;&amp;
+      typeof ticket.subject === &quot;string&quot; &amp;&amp;
+      typeof ticket.description === &quot;string&quot; &amp;&amp;
+      typeof ticket.impact === &quot;string&quot; &amp;&amp;
+      typeof ticket.status === &quot;string&quot; &amp;&amp;
+      typeof ticket.createdAt === &quot;string&quot;;
+  }
+
+  function readTickets() {
+    try {
+      const raw = global.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) throw new Error(&quot;Ticket data is not an array&quot;);
+      if (!parsed.every(isTicket)) throw new Error(&quot;Ticket data contains invalid records&quot;);
+      return parsed;
+    } catch (error) {
+      try {
+        global.localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {
+        // Storage may be unavailable; the application can still run in memory.
+      }
+      return [];
+    }
+  }
+
+  function writeTickets(tickets) {
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  global.ServiceDeskStorage = { STORAGE_KEY, readTickets, writeTickets };
+})(window);
+</code></pre></details><details class="source" id="src-js/lifecycle.js"><summary>Complete source: <code>js/lifecycle.js</code></summary><pre><code class="language-js">(function (global) {
+  &quot;use strict&quot;;
+
+  const transitions = {
+    &quot;Open&quot;: [&quot;In Progress&quot;],
+    &quot;In Progress&quot;: [&quot;Resolved&quot;],
+    &quot;Resolved&quot;: [&quot;Closed&quot;],
+    &quot;Closed&quot;: []
+  };
+
+  function getNextStatus(status) {
+    const next = transitions[status];
+    return next &amp;&amp; next.length ? next[0] : null;
+  }
+
+  function canTransition(from, to) {
+    return Array.isArray(transitions[from]) &amp;&amp; transitions[from].includes(to);
+  }
+
+  function transitionTicket(ticket, to) {
+    if (!canTransition(ticket.status, to)) {
+      return { ok: false, message: &quot;Invalid status transition.&quot; };
+    }
+    const timestamp = new Date().toISOString();
+    ticket.status = to;
+    ticket.updatedAt = timestamp;
+    ticket.history = Array.isArray(ticket.history) ? ticket.history : [];
+    ticket.history.push({ status: to, timestamp: timestamp });
+    return { ok: true, ticket: ticket };
+  }
+
+  global.ServiceDeskLifecycle = { transitions, getNextStatus, canTransition, transitionTicket };
+})(window);
+</code></pre></details><details class="source" id="src-tests/home.spec.js"><summary>Complete source: <code>tests/home.spec.js</code></summary><pre><code class="language-js">const { test, expect } = require(&quot;@playwright/test&quot;);
+
+test.beforeEach(async ({ page }) =&gt; {
+  await page.goto(&quot;/&quot;);
+});
+
+test(&quot;home loads with navigation and local statistics&quot;, async ({ page }) =&gt; {
+  await expect(page).toHaveTitle(/ServiceDesk Pro/);
+  await expect(page.getByRole(&quot;heading&quot;, { name: &quot;Welcome to ServiceDesk Pro&quot; })).toBeVisible();
+  await expect(page.getByText(&quot;v1.0.0&quot;)).toBeVisible();
+  await expect(page.getByRole(&quot;heading&quot;, { name: &quot;Ticket statistics&quot; })).toBeVisible();
+});
+
+test(&quot;catalogue loads six categories and navigation works&quot;, async ({ page }) =&gt; {
+  await expect(page.locator(&quot;#home-catalogue .category-card&quot;)).toHaveCount(6);
+  await page.getByRole(&quot;button&quot;, { name: &quot;Service Catalogue&quot; }).click();
+  await expect(page.getByRole(&quot;heading&quot;, { name: &quot;Service catalogue&quot; })).toBeVisible();
+  await expect(page.locator(&quot;#catalogue-list .category-card&quot;)).toHaveCount(6);
+});
+</code></pre></details><details class="source" id="src-tests/validation.spec.js"><summary>Complete source: <code>tests/validation.spec.js</code></summary><pre><code class="language-js">const { test, expect } = require(&quot;@playwright/test&quot;);
+
+test(&quot;invalid form input shows accessible errors&quot;, async ({ page }) =&gt; {
+  await page.goto(&quot;/&quot;);
+  await page.getByRole(&quot;button&quot;, { name: &quot;Create Ticket&quot; }).first().click();
+  await page.getByRole(&quot;button&quot;, { name: &quot;Submit ticket&quot; }).click();
+  await expect(page.getByText(&quot;Enter a valid employee ID&quot;)).toBeVisible();
+  await expect(page.getByText(&quot;Select a supported category&quot;)).toBeVisible();
+  await expect(page.getByText(&quot;Enter a subject&quot;)).toBeVisible();
+  await expect(page.getByText(&quot;Enter a description&quot;)).toBeVisible();
+  await expect(page.getByText(&quot;Select Low, Medium or High impact&quot;)).toBeVisible();
+});
+</code></pre></details><details class="source" id="src-tests/ticket.spec.js"><summary>Complete source: <code>tests/ticket.spec.js</code></summary><pre><code class="language-js">const { test, expect } = require(&quot;@playwright/test&quot;);
+
+async function submitTicket(page, employeeId = &quot;EMP-1001&quot;) {
+  await page.goto(&quot;/&quot;);
+  await page.getByRole(&quot;button&quot;, { name: &quot;Create Ticket&quot; }).first().click();
+  await page.locator(&quot;#employee-id&quot;).fill(employeeId);
+  await page.locator(&quot;#category&quot;).selectOption(&quot;laptop&quot;);
+  await page.locator(&quot;#subject&quot;).fill(&quot;Laptop will not start&quot;);
+  await page.locator(&quot;#description&quot;).fill(&quot;The laptop does not power on at the office desk.&quot;);
+  await page.getByLabel(&quot;High&quot;).check();
+  await page.getByRole(&quot;button&quot;, { name: &quot;Submit ticket&quot; }).click();
+}
+
+test(&quot;valid ticket creates confirmation and persists after reload&quot;, async ({ page }) =&gt; {
+  await submitTicket(page);
+  await expect(page.getByRole(&quot;heading&quot;, { name: &quot;Ticket submitted&quot; })).toBeVisible();
+  await expect(page.getByText(/Ticket reference: SDP-/)).toBeVisible();
+  await expect(page.locator(&quot;#confirmation&quot;).getByText(&quot;Open&quot;, { exact: true })).toBeVisible();
+  await page.reload();
+  await page.getByRole(&quot;button&quot;, { name: &quot;My Tickets&quot; }).first().click();
+  await expect(page.locator(&quot;#ticket-results&quot;).getByText(&quot;Laptop will not start&quot;)).toBeVisible();
+});
+
+test(&quot;category, status and reference filters and empty state work&quot;, async ({ page }) =&gt; {
+  await submitTicket(page);
+  await page.getByRole(&quot;button&quot;, { name: &quot;View My Tickets&quot; }).click();
+  await page.locator(&quot;#category-filter&quot;).selectOption(&quot;network&quot;);
+  await expect(page.getByText(&quot;No tickets match the selected filters&quot;)).toBeVisible();
+  await page.locator(&quot;#clear-filters&quot;).click();
+  await page.locator(&quot;#reference-filter&quot;).fill(&quot;NOT-A-REFERENCE&quot;);
+  await expect(page.getByText(&quot;No tickets match the selected filters&quot;)).toBeVisible();
+});
+</code></pre></details><details class="source" id="src-tests/lifecycle.spec.js"><summary>Complete source: <code>tests/lifecycle.spec.js</code></summary><pre><code class="language-js">const { test, expect } = require(&quot;@playwright/test&quot;);
+
+test(&quot;ticket lifecycle supports only forward transitions&quot;, async ({ page }) =&gt; {
+  await page.goto(&quot;/&quot;);
+  await page.getByRole(&quot;button&quot;, { name: &quot;Create Ticket&quot; }).first().click();
+  await page.locator(&quot;#employee-id&quot;).fill(&quot;EMP-1002&quot;);
+  await page.locator(&quot;#category&quot;).selectOption(&quot;network&quot;);
+  await page.locator(&quot;#subject&quot;).fill(&quot;No network access&quot;);
+  await page.locator(&quot;#description&quot;).fill(&quot;The office network is unavailable.&quot;);
+  await page.getByLabel(&quot;Medium&quot;).check();
+  await page.getByRole(&quot;button&quot;, { name: &quot;Submit ticket&quot; }).click();
+  await page.getByRole(&quot;button&quot;, { name: &quot;View My Tickets&quot; }).click();
+  await page.getByRole(&quot;button&quot;, { name: &quot;Move to In Progress&quot; }).click();
+  await expect(page.locator(&quot;#ticket-results .status&quot;).getByText(&quot;In Progress&quot;, { exact: true })).toBeVisible();
+  await page.getByRole(&quot;button&quot;, { name: &quot;Move to Resolved&quot; }).click();
+  await expect(page.locator(&quot;#ticket-results .status&quot;).getByText(&quot;Resolved&quot;, { exact: true })).toBeVisible();
+  await page.getByRole(&quot;button&quot;, { name: &quot;Move to Closed&quot; }).click();
+  await expect(page.locator(&quot;#ticket-results .status&quot;).getByText(&quot;Closed&quot;, { exact: true })).toBeVisible();
+  await expect(page.getByRole(&quot;button&quot;, { name: /Move to/ })).toHaveCount(0);
+});
+</code></pre></details><details class="source" id="src-tests/smoke.spec.js"><summary>Complete source: <code>tests/smoke.spec.js</code></summary><pre><code class="language-js">const { test, expect } = require(&quot;@playwright/test&quot;);
+
+test(&quot;page and assets respond successfully without unexpected page errors&quot;, async ({ page }) =&gt; {
+  const exceptions = [];
+  page.on(&quot;pageerror&quot;, function (error) { exceptions.push(error.message); });
+  const response = await page.goto(&quot;/&quot;);
+  expect(response.status()).toBe(200);
+  const cssResponse = await page.request.get(&quot;/css/style.css&quot;);
+  const jsResponse = await page.request.get(&quot;/js/app.js&quot;);
+  expect(cssResponse.status()).toBe(200);
+  expect(jsResponse.status()).toBe(200);
+  await expect(page.locator(&quot;body&quot;)).toBeVisible();
+  expect(exceptions).toEqual([]);
+});
+</code></pre></details><p class="footer">Generated from repository source. Review current AWS approvals and status before operational changes.</p></main></div></body></html>

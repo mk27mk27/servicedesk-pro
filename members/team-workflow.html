@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Complete cross-team project structure, Linux commands, implementation sequence, validation, deployment gates, and operations handover."><title>Team workflow — ServiceDesk Pro</title><style>
+:root{color-scheme:light;--ink:#17243a;--muted:#52647d;--paper:#f4f7fb;--card:#fff;--line:#d7e0ed;--blue:#135bb8;--navy:#0b1c34;--green:#147d64;--code:#0c1729;--codeink:#e7edf7}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue)}.top{background:linear-gradient(120deg,#0b1c34,#174b81);color:white;padding:2.5rem max(1.2rem,calc((100vw - 1100px)/2))}.top p{color:#d7e8ff;max-width:850px}.top h1{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin:.3rem 0}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:.78rem;color:#91c8ff}.layout{max-width:1100px;margin:1.5rem auto;padding:0 1rem;display:grid;grid-template-columns:230px minmax(0,1fr);gap:1.3rem}.toc{align-self:start;position:sticky;top:1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem}.toc strong{display:block;margin-bottom:.5rem}.toc a{display:block;padding:.28rem 0;text-decoration:none;font-size:.92rem}.content{min-width:0}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.35rem;margin:0 0 1rem;box-shadow:0 4px 16px #16304c0a}.card h2{margin:.05rem 0 .7rem;font-size:1.45rem}.card h3{margin:1rem 0 .35rem}.tag{display:inline-block;background:#e8f1ff;color:#174b81;border-radius:20px;padding:.2rem .65rem;font-weight:700;font-size:.8rem}pre{overflow:auto;background:var(--code);color:var(--codeink);border-radius:10px;padding:1rem;line-height:1.5;tab-size:2;white-space:pre}.source{border:1px solid var(--line);border-radius:12px;margin:1rem 0;overflow:hidden}.source summary{cursor:pointer;padding:.75rem 1rem;background:#edf3fa;font-weight:700}.source pre{margin:0;border-radius:0;max-height:70vh}.note{border-left:4px solid #e19c22;background:#fff8e9;padding:.8rem 1rem;border-radius:6px}.ok{border-left-color:var(--green);background:#effaf6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}.tile{border:1px solid var(--line);border-radius:10px;padding:.85rem}.footer{text-align:center;color:var(--muted);padding:2rem}.skip{position:absolute;left:-10000px}.skip:focus{left:1rem;top:1rem;background:white;padding:.5rem;z-index:5}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.toc{position:static}.toc a{display:inline-block;margin-right:.65rem}.top{padding:1.8rem 1rem}.card{padding:1rem}}
+@media print{body{background:white;font-size:11pt}.top{background:white;color:#111;padding:0 0 1rem}.top p,.eyebrow{color:#333}.layout{display:block;max-width:none;margin:0;padding:0}.toc{display:none}.card{box-shadow:none;break-inside:avoid;border-color:#aaa}.source pre{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;color:#111;border-top:1px solid #aaa}.source summary{background:#eee}a{color:#111;text-decoration:none}.source{break-inside:auto}}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="eyebrow">ServiceDesk Pro · implementation handover</div><h1>Team workflow — ServiceDesk Pro</h1><p>Complete cross-team project structure, Linux commands, implementation sequence, validation, deployment gates, and operations handover.</p><nav style="max-width:1100px;margin:auto;padding:0 1rem 1rem"><a style="color:white" href="member1.html">Member 1</a> · <a style="color:white" href="member2.html">Member 2</a> · <a style="color:white" href="member3.html">Member 3</a> · <a style="color:white" href="member4.html">Member 4</a> · <a style="color:white" href="member5.html">Member 5</a></nav></header>
+<div class="layout"><main class="content" id="main"><section class="card" id="overview"><h2>Project overview</h2><p>ServiceDesk Pro v1.0.0 is a responsive static IT support ticket portal. The browser workflow uses localStorage; infrastructure and deployment are separate gated activities. The team handover pages show each member’s contribution and complete source files.</p><div class="note"><strong>Safety:</strong> The local state/configuration artifacts are not included. Do not run Terraform apply/destroy or deploy until the administrator has resolved the known state mismatch and confirmed bucket protections and approved identities.</div></section><section class="card" id="members"><h2>Member pages</h2><div class="grid"><div class="tile"><a href="member1.html"><strong>Member 1: Kamil</strong></a><br>Frontend structure, styling, and catalogue</div><div class="tile"><a href="member2.html"><strong>Member 2: Abinaya</strong></a><br>Ticket operations, validation, storage, lifecycle, and tests</div><div class="tile"><a href="member3.html"><strong>Member 3: Nisha</strong></a><br>Terraform, Linux EC2/Nginx preparation, networking, and S3</div><div class="tile"><a href="member4.html"><strong>Member 4: Ishwa</strong></a><br>Git collaboration, CI/CD, packaging, Linux SSM deployment, and evidence</div><div class="tile"><a href="member5.html"><strong>Member 5: Mano</strong></a><br>Observability preparation and optional browser telemetry</div></div></section><section class="card" id="structure"><h2>Project structure</h2><pre><code>servicedesk-pro/
+├── .github/workflows/
+├── css/
+├── data/
+├── docs/
+├── infra/bootstrap/
+├── infra/workload/
+├── js/
+├── members/
+├── monitoring/
+├── scripts/
+├── tests/
+├── index.html
+├── package.json
+├── VERSION
+├── version.json
+│   ├── .github/workflows/{pr-validation,infrastructure,release,incident-exercise}.yml
+│   ├── infra/bootstrap/{main,variables,outputs}.tf and terraform.tfvars.example
+│   ├── infra/workload/{network,security,ec2,s3,outputs,variables,providers,main}.tf
+│   ├── monitoring/{Prometheus,Grafana,Loki,Tempo,Alloy,Blackbox,k6}
+│   ├── scripts/{package,preflight,deploy,deploy-remote,smoke-test,rollback}.sh
+│   └── tests/{home,smoke,ticket,validation,lifecycle}.spec.js
+└── members/{member1,member2,member3,member4,member5,team-workflow}.html</code></pre></section><section class="card" id="linux"><h2>Linux development and verification</h2><pre><code># Install dependencies and run locally
+npm ci
+npm start
+# Open http://127.0.0.1:4173
+
+# Validate source and run all browser tests
+npm run validate:js
+npm run validate:json
+npx playwright install chromium
+npm test
+
+# Validate infrastructure source without using remote state
+terraform fmt -check -recursive infra
+terraform -chdir=infra/workload init -backend=false
+terraform -chdir=infra/workload validate
+
+# Validate monitoring configuration locally
+docker compose -f monitoring/docker-compose.yml config</code></pre></section><section class="card" id="workflow"><h2>End-to-end team workflow</h2><ol><li><strong>Plan the baseline:</strong> follow the uploaded case study and repository requirements. Keep v1.0.0 scope; do not implement future CR-001/v2.x exercises in the baseline.</li><li><strong>Implement by ownership:</strong> Kamil handles UI/catalogue; Abinaya ticket behavior/tests; Nisha Terraform/Linux infrastructure; Ishwa CI/CD and release scripts; Mano monitoring/telemetry preparation.</li><li><strong>Work in feature branches:</strong> keep changes focused, inspect <code>git status</code>/<code>git diff</code>, stage only reviewed files, then open a pull request. Never add .tfvars, state, credentials, generated test output, node_modules, or local secrets.</li><li><strong>Run CI:</strong> JavaScript/JSON checks and Playwright must pass. Infrastructure changes receive a separate plan/validation review. CI success does not establish a successful cloud deployment.</li><li><strong>Reconcile AWS safely:</strong> privately back up both Terraform states. Verify the state bucket has approved encryption/public-access controls. The previously reported missing VPC/terminated EC2 and remaining VPC state must be reconciled before apply/destroy.</li><li><strong>Administrator gates:</strong> confirm existing GitHub OIDC role trust/permissions, existing EC2 instance profile, SSM Online status, region/account, approved client CIDR, and current bucket/resource outputs. Do not create IAM resources or use long-lived user keys.</li><li><strong>Review infrastructure:</strong> bootstrap/backend setup and plan are separate from CI release. Inspect saved plan output; apply only when current state is understood and explicit approval exists.</li><li><strong>Release:</strong> configure Actions variables from verified outputs, merge reviewed release source to main, then inspect Actions. Release path runs preflight, uploads ZIP/checksum, uses SSM Linux shell to activate a release, runs HTTP/version and browser tests, and uploads verification evidence.</li><li><strong>Post-release:</strong> check the actual site, /version.json, ticket workflow, SSM command result, manifest, and test evidence. Failed checks mean do not report success; use the approved rollback process.</li><li><strong>Observability:</strong> start local stack only after reviewing config; connect live targets only through approved restricted connectivity. Verify real metrics/logs/traces before marking operational. Run bounded k6 last, only against an approved target.</li></ol></section><section class="card" id="pr"><h2>Example collaboration commands</h2><pre><code>git switch -c feature/describe-change
+git status --short
+git diff --check
+# Review each path; do not stage state, tfvars, credentials, or generated output.
+git add &lt;reviewed-paths&gt;
+git diff --cached --check
+git commit -m "Describe the reviewed change"
+git push -u origin feature/describe-change
+# Open PR; wait for CI and human review before merging.</code></pre></section><section class="card" id="aws"><h2>AWS and Actions release requirements</h2><p>Required Actions variables, populated only from verified/approved values: <code>AWS_ACCOUNT_ID</code>, <code>AWS_REGION</code>, <code>AWS_DEPLOY_ROLE_ARN</code>, <code>RELEASES_BUCKET</code>, <code>EVIDENCE_BUCKET</code>, <code>EC2_INSTANCE_ID</code>, <code>WEBSITE_URL</code>. An IAM user ARN is not the role to assume. GitHub’s id-token permission does not automatically grant AWS permissions.</p><p>The deployment needs an approved pre-existing role trusted for this repository/environment and a pre-existing EC2 instance profile with required SSM/S3 access. Current AWS resource status and state bucket protection have not been verified by this page.</p></section><section class="card" id="tests"><h2>Known local verification and limitations</h2><p>Last local validation recorded for this workspace: 21 Playwright tests passed; shell syntax, JavaScript/JSON checks, release YAML parsing, package checksum, Terraform fmt/validate, Docker Compose config, and git diff --check passed. These checks do not prove that AWS deployment or monitoring is live.</p><p>Previously shared external status: EC2 reported terminated, VPC absent, workload state still listed a VPC, state bucket deletion failed because object versions remained, and the Actions role ARN was missing. These must be rechecked by the administrator.</p></section><section class="card" id="commands"><h2>Full project command checklist</h2><pre><code># Frontend
+npm ci && npm run validate:js && npm run validate:json && npm test
+
+# Package and verify checksum locally
+bash scripts/package.sh /tmp/servicedesk-release
+(cd /tmp/servicedesk-release &amp;&amp; sha256sum -c servicedesk-pro-1.0.0.zip.sha256)
+
+# Review shell / infra / monitoring syntax
+bash -n scripts/*.sh infra/workload/user-data.sh
+terraform fmt -check -recursive infra
+terraform -chdir=infra/workload init -backend=false
+terraform -chdir=infra/workload validate
+docker compose -f monitoring/docker-compose.yml config
+
+# No apply/destroy/deploy command belongs in this checklist until its approvals and state review are complete.</code></pre></section><p class="footer">Generated from repository source. Review current AWS approvals and status before operational changes.</p></main></div></body></html>

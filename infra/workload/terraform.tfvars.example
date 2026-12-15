@@ -3,4 +3,7 @@ account_id    = "868859238853"
 bucket_prefix = "servicedeskpro-team4-2026"
 github_repo   = "mk27mk27/servicedesk-pro"
 instance_type = "t3.micro"
-client_cidr   = "0.0.0.0/0"
+instance_profile_name = ""
+
+# Required: set only the client CIDR approved by your sandbox administrator.
+# Example format: client_cidr = "203.0.113.10/32"

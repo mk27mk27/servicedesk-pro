@@ -6,7 +6,7 @@ module.exports = defineConfig({
   retries: 0,
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: process.env.APP_BASE_URL || "http://127.0.0.1:4173",
     trace: "retain-on-failure"
   },
   projects: [
@@ -14,9 +14,11 @@ module.exports = defineConfig({
     { name: "tablet", use: { browserName: "chromium", viewport: { width: 768, height: 1024 } } },
     { name: "mobile", use: { browserName: "chromium", viewport: { width: 375, height: 667 }, isMobile: true } }
   ],
-  webServer: {
-    command: "python3 -m http.server 4173",
-    url: "http://127.0.0.1:4173",
-    reuseExistingServer: true
-  }
+  webServer: process.env.APP_BASE_URL
+    ? undefined
+    : {
+        command: "python3 -m http.server 4173",
+        url: "http://127.0.0.1:4173",
+        reuseExistingServer: true
+      }
 });

@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   release:
@@ -25,46 +26,96 @@ jobs:
       - run: npm test
       - run: bash scripts/package.sh dist
       - name: Verify required AWS variables
+        env:
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          RELEASES_BUCKET: ${{ vars.RELEASES_BUCKET }}
+          EVIDENCE_BUCKET: ${{ vars.EVIDENCE_BUCKET }}
+          EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          WEBSITE_URL: ${{ vars.WEBSITE_URL }}
         run: |
-          test -n "${{ vars.RELEASES_BUCKET }}"
-          test -n "${{ vars.EVIDENCE_BUCKET }}"
-          test -n "${{ vars.EC2_INSTANCE_ID }}"
+          test -n "$AWS_ACCOUNT_ID" || { echo "Missing AWS_ACCOUNT_ID" >&2; exit 1; }
+          test -n "$AWS_REGION" || { echo "Missing AWS_REGION" >&2; exit 1; }
+          test -n "$AWS_DEPLOY_ROLE_ARN" || { echo "Missing AWS_DEPLOY_ROLE_ARN" >&2; exit 1; }
+          test -n "$RELEASES_BUCKET" || { echo "Missing RELEASES_BUCKET" >&2; exit 1; }
+          test -n "$EVIDENCE_BUCKET" || { echo "Missing EVIDENCE_BUCKET" >&2; exit 1; }
+          test -n "$EC2_INSTANCE_ID" || { echo "Missing EC2_INSTANCE_ID" >&2; exit 1; }
+          test -n "$WEBSITE_URL" || { echo "Missing WEBSITE_URL" >&2; exit 1; }
       - name: Configure AWS credentials
+        id: aws-auth
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
-      - name: Generate actual manifest values
+      - name: Verify AWS account and deployment target
+        id: preflight
+        env:
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+        run: bash scripts/preflight.sh "$AWS_ACCOUNT_ID" "$AWS_REGION" "$EC2_INSTANCE_ID"
+      - name: Upload and deploy with Systems Manager
+        id: deploy
+        env:
+          RELEASES_BUCKET: ${{ vars.RELEASES_BUCKET }}
+          EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          bash scripts/deploy.sh \
+            "dist/servicedesk-pro-$(cat VERSION).zip" \
+            "$RELEASES_BUCKET" \
+            "$EC2_INSTANCE_ID" \
+            "$GITHUB_SHA" \
+            "$AWS_REGION"
+          echo "deployed_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+      - name: HTTP smoke test
+        id: http-smoke
+        env:
+          WEBSITE_URL: ${{ vars.WEBSITE_URL }}
+        run: bash scripts/smoke-test.sh "$WEBSITE_URL"
+      - name: Post-deployment browser workflow tests
+        id: browser-smoke
+        env:
+          APP_BASE_URL: ${{ vars.WEBSITE_URL }}
+        run: npm test -- --project=desktop
+      - name: Write verification manifest
+        if: always() && steps.aws-auth.outcome == 'success'
+        env:
+          DEPLOYMENT_TIMESTAMP: ${{ steps.deploy.outputs.deployed_at }}
+          DEPLOY_OUTCOME: ${{ steps.deploy.outcome }}
+          HTTP_SMOKE_OUTCOME: ${{ steps.http-smoke.outcome }}
+          BROWSER_SMOKE_OUTCOME: ${{ steps.browser-smoke.outcome }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from datetime import datetime, timezone
+
+          path = Path("dist/release-manifest.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          successful = all(os.environ.get(key) == "success" for key in (
+              "DEPLOY_OUTCOME", "HTTP_SMOKE_OUTCOME", "BROWSER_SMOKE_OUTCOME"
+          ))
+          manifest["commitSHA"] = os.environ["GITHUB_SHA"]
+          manifest["deploymentTimestamp"] = os.environ.get("DEPLOYMENT_TIMESTAMP") or None
+          manifest["verificationResult"] = "passed" if successful else "failed"
+          manifest["verificationRecordedAt"] = datetime.now(timezone.utc).isoformat()
+          path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          PY
+      - name: Upload evidence
+        if: always() && steps.aws-auth.outcome == 'success'
+        env:
+          RELEASES_BUCKET: ${{ vars.RELEASES_BUCKET }}
+          EVIDENCE_BUCKET: ${{ vars.EVIDENCE_BUCKET }}
         run: |
           VERSION=$(cat VERSION)
-          ARTIFACT="dist/servicedesk-pro-${VERSION}.zip"
-          CHECKSUM=$(awk '{print $1}' "${ARTIFACT}.sha256")
-          python3 - "$GITHUB_SHA" "${{ github.run_id }}" "$VERSION" "$ARTIFACT" "$CHECKSUM" <<'PY'
-          import json, sys
-          from datetime import datetime, timezone
-          sha, run_id, version, artifact, checksum = sys.argv[1:]
-          artifact_name = artifact.split("/")[-1]
-          with open("dist/release-manifest.json", "w", encoding="utf-8") as handle:
-              json.dump({
-                  "application": "ServiceDesk Pro",
-                  "version": version,
-                  "commitSHA": sha,
-                  "artifactFilename": artifact_name,
-                  "checksum": checksum,
-                  "deploymentTimestamp": datetime.now(timezone.utc).isoformat(),
-                  "targetEnvironment": "approved-production",
-                  "verificationResult": "pending"
-              }, handle, indent=2)
-          PY
-      - name: Upload release artifacts
-        run: |
-          aws s3 cp dist/ s3://${{ vars.RELEASES_BUCKET }}/releases/v$(cat VERSION)/ --recursive
-      - name: Deploy with Systems Manager
-        run: bash scripts/deploy.sh dist/servicedesk-pro-$(cat VERSION).zip "${{ vars.RELEASES_BUCKET }}" "${{ vars.EC2_INSTANCE_ID }}"
-      - name: HTTP smoke test
-        run: bash scripts/smoke-test.sh "${{ vars.WEBSITE_URL }}"
-      - name: Upload evidence
-        run: |
-          aws s3 cp test-results/ s3://${{ vars.EVIDENCE_BUCKET }}/v$(cat VERSION)/test-results/ --recursive || true
-          aws s3 cp playwright-report/ s3://${{ vars.EVIDENCE_BUCKET }}/v$(cat VERSION)/playwright-report/ --recursive || true
-          aws s3 cp dist/release-manifest.json s3://${{ vars.EVIDENCE_BUCKET }}/v$(cat VERSION)/release-manifest.json
+          aws s3 cp dist/release-manifest.json "s3://${RELEASES_BUCKET}/releases/v${VERSION}/${GITHUB_SHA}/release-manifest.json"
+          aws s3 cp dist/release-manifest.json "s3://${EVIDENCE_BUCKET}/v${VERSION}/${GITHUB_SHA}/release-manifest.json"
+          if [[ -d test-results ]]; then
+            aws s3 cp test-results/ "s3://${EVIDENCE_BUCKET}/v${VERSION}/${GITHUB_SHA}/test-results/" --recursive
+          fi
+          if [[ -d playwright-report ]]; then
+            aws s3 cp playwright-report/ "s3://${EVIDENCE_BUCKET}/v${VERSION}/${GITHUB_SHA}/playwright-report/" --recursive
+          fi

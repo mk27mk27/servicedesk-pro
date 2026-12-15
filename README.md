@@ -60,10 +60,10 @@ npm test
 3. Bootstrap the state bucket with `infra/bootstrap` and approved credentials.
 4. Initialize the workload backend separately.
 5. Run format, validate, plan, and approved apply manually.
-6. Configure GitHub Actions repository variables and the approved deployment role.
-7. Release on `main` only after review.
+6. Configure GitHub Actions variables and have the administrator confirm the existing OIDC deployment role, EC2 instance profile, SSM access, and approved client CIDR.
+7. Release on `main` only after review and only when deployment prerequisites are confirmed. The release workflow then deploys automatically; it does not create AWS/IAM resources.
 
-No Git commands, AWS resources, deployments, or monitoring services are executed automatically by this project implementation.
+This implementation has not performed Git operations or changed AWS resources. See [the consolidated implementation guide](docs/consolidated-implementation-guide.md) for the adapted Linux flow and [the progress report](docs/project-progress.md) for verified and unresolved status.
 
 ## AWS infrastructure
 
@@ -86,6 +86,7 @@ Local Grafana, Prometheus, Loki, Tempo, and Blackbox Exporter run through Docker
 - Browser telemetry is disabled until a collector is configured.
 - k6 must only run against an approved EC2 endpoint.
 - This baseline does not implement priority, urgency, duplicate prevention, v2.0.0, or v2.0.1.
+- AWS resource/state status is unresolved after reported teardown attempts; reconcile Terraform state before any apply or destroy.
 
 ## Future roadmap
 
