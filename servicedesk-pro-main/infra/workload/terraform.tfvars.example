@@ -1,7 +1,0 @@
-# Replace every example value with administrator-approved values before use.
-aws_region           = "ap-south-1"
-account_id           = "123456789012"
-bucket_prefix        = "example-team-suffix"
-instance_type        = "t3.micro"
-client_cidr          = "203.0.113.10/32"
-instance_profile_name = "existing-approved-ec2-profile"

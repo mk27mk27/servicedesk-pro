@@ -1,676 +1,157 @@
-# MASTER PROMPT: SERVICEDESK PRO IT SUPPORT TICKET MANAGEMENT & SERVICE RELIABILITY
+# Master Prompt — ServiceDesk Pro v1.0.0
 
-**Version 1.0.0: Complete Project Implementation**
+## Objective
 
-Act as a **Principal Frontend Engineer, Cloud Engineer, DevOps Engineer, Site Reliability Engineer (SRE), QA Engineer, Security-Conscious Infrastructure Engineer, and Technical Documentation Architect**.
+Build, test, document and prepare the ServiceDesk Pro IT Support Ticket Management & Service Reliability project at the **v1.0.0 baseline only**. Follow the supplied case study, the actual repository structure and the approved infrastructure. Do not introduce application enhancements outside the baseline.
 
-Your responsibility is to build the complete **ServiceDesk Pro IT Support Ticket Management & Service Reliability project**, following the supplied case study requirements, approved architecture, reference design, and project constraints.
+This is a fictional demonstration project for implementation, testing, assessment and technical handover. The application is static and browser-local: no backend, shared database, employee directory, or real ITSM integration. Use fictional employee IDs and ticket details only.
 
-This is a practical engineering project intended for implementation, testing, demonstration, assessment, and live technical defence.
+## Baseline acceptance
 
-The project must demonstrate:
+The application must provide:
 
-1. Responsive frontend development.
-2. Browser-based ticket management.
-3. GitHub team collaboration.
-4. Automated testing.
-5. Terraform infrastructure provisioning.
-6. AWS EC2 application hosting.
-7. Three private Amazon S3 buckets.
-8. GitHub Actions CI/CD.
-9. Nginx web serving.
-10. Infrastructure and application observability.
-11. Grafana dashboards and alerting.
-12. Browser JavaScript telemetry.
-13. Controlled load testing.
-14. Release management and rollback preparation.
-15. Technical documentation and operational handover.
+1. Responsive home page and navigation.
+2. Service catalogue with at least six categories.
+3. Ticket form for fictional employee ID, category, subject, description and impact.
+4. Accessible validation for missing/invalid values.
+5. Unique ticket reference and submission confirmation.
+6. My Tickets list with category, status and reference filtering.
+7. Legal Open → In Progress → Resolved → Closed lifecycle transitions.
+8. Browser `localStorage` persistence, including graceful handling of corrupt stored data.
+9. Visible release version `v1.0.0`.
+10. Tests for HTTP/assets, navigation, valid/invalid ticket flows, persistence, filters, lifecycle, responsive viewports and unexpected JavaScript errors.
 
-**IMPORTANT: Implement ONLY baseline release v1.0.0.**
+Tickets and statistics belong only to the current browser origin. Statuses are ticket workflow states, not infrastructure health. The demo does not enforce an SLA.
 
-Do not implement the CR-001 enhancement, intentionally defective v2.0.0 release, or corrective v2.0.1 release during this implementation stage.
+## Technology and implementation boundaries
 
-However, document their intended future implementation, branch ownership, dependencies, incident workflow, and acceptance criteria in `FLOW.md`.
+- Frontend: HTML5, CSS3 and vanilla JavaScript.
+- Static category data: JSON.
+- Browser persistence: `localStorage`.
+- Tests: Playwright with three consolidated spec files.
+- Infrastructure: Terraform, approved AWS Linux EC2/EBS, Nginx and exactly three private S3 buckets.
+- CI/CD: GitHub pull requests and GitHub Actions.
+- Observability: local Grafana, Prometheus, Loki, Tempo, Alloy and approved exporters/collectors.
+- No application backend, database, React, Angular, Vue, Next.js, Express or Flask.
+- Node.js is permitted for development/test tooling and the local static-file server only.
+- Do not add an application feature release or a controlled-defect exercise to this baseline.
 
-The baseline architecture must support these future stages without unnecessary redesign.
+## Repository layout
 
----
-
-# 1. MOST IMPORTANT REQUIREMENT: FLOW.md
-
-`FLOW.md` is the central architectural, implementation, integration, and operational document for the entire ServiceDesk Pro project.
-
-Before implementing the application, create and complete the root-level `FLOW.md`.
-
-Do not treat this file as a short README or general project overview.
-
-It must explain the complete project creation process, team responsibilities, development order, file ownership, architecture, testing, infrastructure, CI/CD, monitoring, deployment, incident recovery, and troubleshooting.
-
-Every implementation decision must follow the approved project requirements documented in `FLOW.md`.
-
-## FLOW.md must contain the following sections
-
-### 1.1 Project Overview
-
-Document:
-
-- Project name: ServiceDesk Pro.
-- Project category: IT Support Ticket Management & Service Reliability.
-- Baseline version: v1.0.0.
-- Business scenario.
-- Business problem.
-- Project objectives.
-- Functional scope.
-- Technical scope.
-- Project limitations.
-- Intended users.
-- Five-member team.
-- Future release roadmap.
-
-Explain that a mid-sized organization requires an employee self-service portal to report IT issues, request assistance, and track support tickets.
-
-The application is a demonstration system using fictional employee and ticket information.
-
-### 1.2 Complete Architecture
-
-Explain the architecture and responsibilities of:
-
-- HTML5.
-- CSS3.
-- Vanilla JavaScript.
-- Static JSON.
-- Browser localStorage.
-- Playwright.
-- GitHub.
-- GitHub pull requests.
-- GitHub Actions.
-- Terraform.
-- AWS VPC.
-- AWS subnet.
-- Internet Gateway.
-- Route Table.
-- Security Group.
-- Linux EC2.
-- EBS.
-- Nginx.
-- Terraform remote state.
-- Three private S3 buckets.
-- Docker Compose.
-- Prometheus.
-- Node Exporter.
-- Blackbox Exporter.
-- Grafana Alloy.
-- Loki.
-- Tempo.
-- OpenTelemetry browser instrumentation.
-- Grafana.
-- k6.
-
-Include an understandable Mermaid architecture diagram inside `FLOW.md`.
-
-The diagram must distinguish:
-
-1. Browser application.
-2. AWS infrastructure.
-3. CI/CD pipeline.
-4. Local monitoring environment.
-5. Secure telemetry connections.
-
-Do not incorrectly show Grafana directly collecting metrics from the website.
-
-### 1.3 Complete Folder Structure
-
-Document every required folder and file.
-
-For each file, explain:
-
-- Owner.
-- Purpose.
-- Dependencies.
-- Execution environment.
-- Related files.
-- Validation method.
-
-### 1.4 Team Responsibilities
-
-Use this exact allocation:
-
-| Member | Name | Role |
-|---|---|---|
-| Member 1 | Kamil | UI Developer |
-| Member 2 | Abinaya | JavaScript Developer |
-| Member 3 | Nisha | Cloud Engineer |
-| Member 4 | Ishwa | DevOps Engineer |
-| Member 5 | Mano | SRE Engineer |
-
-Responsibilities:
-
-**Kamil:**
-- Home page.
-- Service catalogue.
-- Responsive layout.
-- Accessibility.
-- UI integration.
-
-**Abinaya:**
-- Ticket creation.
-- Validation.
-- Ticket lifecycle.
-- localStorage persistence.
-- Browser tests.
-- Future CR-001.
-- Future hotfix.
-
-**Nisha:**
-- Terraform.
-- AWS networking.
-- Linux EC2.
-- Nginx infrastructure preparation.
-- Exactly three S3 buckets.
-- Terraform state bootstrap.
-- Infrastructure outputs.
-- Cleanup.
-
-**Ishwa:**
-- GitHub repository initialization.
-- Branch strategy.
-- Pull requests.
-- GitHub Actions.
-- Release packaging.
-- S3 artifact upload.
-- EC2 deployment.
-- Smoke testing.
-- Rollback.
-
-**Mano:**
-- Browser telemetry.
-- Prometheus.
-- Grafana.
-- Loki.
-- Tempo.
-- Alloy.
-- Alerts.
-- k6.
-- Incident investigation.
-- Incident reporting.
-
-Every member must contribute meaningful commits, review another member's work, and participate in future incident recovery.
-
-### 1.5 Project Creation Sequence
-
-Document this exact sequence:
-
-1. Inspect supplied project requirements.
-2. Inspect existing project files.
-3. Identify missing dependencies.
-4. Create `FLOW.md`.
-5. Create the master folder structure.
-6. Prepare repository initialization files.
-7. Implement the HTML interface.
-8. Implement CSS styling.
-9. Implement responsive layouts.
-10. Implement service catalogue JSON.
-11. Implement ticket form UI.
-12. Implement ticket validation.
-13. Implement ticket creation.
-14. Implement unique ticket references.
-15. Implement localStorage persistence.
-16. Implement My Tickets.
-17. Implement filtering.
-18. Implement ticket lifecycle.
-19. Implement ticket confirmation.
-20. Implement version display.
-21. Configure Playwright tests.
-22. Validate the frontend.
-23. Prepare Terraform state bootstrap.
-24. Prepare AWS networking.
-25. Prepare Linux EC2 configuration.
-26. Prepare the releases and evidence S3 buckets.
-27. Prepare Nginx configuration.
-28. Prepare GitHub Actions PR validation.
-29. Prepare release packaging.
-30. Prepare EC2 deployment scripts.
-31. Prepare rollback scripts.
-32. Prepare local monitoring Docker configuration.
-33. Prepare Prometheus and exporters.
-34. Prepare Loki and Alloy.
-35. Prepare Tempo.
-36. Implement browser telemetry.
-37. Prepare Grafana dashboards.
-38. Prepare alert rules.
-39. Prepare k6 load testing.
-40. Complete technical documentation.
-41. Validate locally.
-42. Record deployment prerequisites.
-43. Prepare final v1.0.0 review.
-
-Do not skip stages or silently mark incomplete work as completed.
-
-### 1.6 File-by-File Implementation Guide
-
-For every file, document:
-
-- File path.
-- Responsible member.
-- Functionality.
-- Dependencies.
-- Inputs.
-- Outputs.
-- Integration points.
-- Testing procedure.
-- Completion status.
-
-### 1.7 Application Execution Flow
-
-Document:
-
-Home � Service Catalogue � Create Ticket � Enter Employee Details � Validate Input � Generate Ticket Reference � Save Ticket � Display Confirmation � My Tickets � Filter Tickets � Update Status � Persist Changes.
-
-Explain the data flow and localStorage changes at every stage.
-
-### 1.8 Git Collaboration Workflow
-
-Document the complete team sequence.
-
-**Do not execute Git commands.**
-
-The intended manual workflow is:
-
-1. Ishwa creates `main` and `develop`.
-2. Kamil creates the UI branch.
-3. Kamil completes UI development.
-4. Kamil raises a PR to `develop`.
-5. Abinaya reviews the UI PR.
-6. Approved UI changes merge into `develop`.
-7. Abinaya pulls the latest `develop`.
-8. Abinaya creates the ticket workflow branch.
-9. Abinaya implements JavaScript functionality.
-10. Kamil reviews Abinaya's PR.
-11. Approved JavaScript changes merge into `develop`.
-12. Nisha pulls the latest `develop`.
-13. Nisha creates the infrastructure branch.
-14. Nisha prepares Terraform.
-15. Ishwa reviews the infrastructure PR.
-16. Approved infrastructure changes merge into `develop`.
-17. Ishwa pulls the latest `develop`.
-18. Ishwa creates the CI/CD branch.
-19. Ishwa implements automation.
-20. Nisha reviews the CI/CD PR.
-21. Approved CI/CD changes merge into `develop`.
-22. Mano pulls the latest `develop`.
-23. Mano creates the observability branch.
-24. Mano implements monitoring.
-25. Ishwa reviews Mano's PR.
-26. Approved monitoring changes merge into `develop`.
-27. Ishwa prepares the reviewed release PR from `develop` to `main`.
-28. Approved release source is merged.
-29. GitHub Actions deploys v1.0.0.
-30. Mano verifies baseline observability.
-
-This is the intended sequential integration workflow.
-
-Members may prepare designs and documentation in parallel, but each implementation branch must start from the latest integrated `develop` according to the agreed team sequence.
-
-### 1.9 CI/CD Workflow
-
-Explain:
-
-- Pull request validation.
-- Automated tests.
-- Test reports.
-- Release ZIP creation.
-- Checksums.
-- Release manifests.
-- S3 upload.
-- EC2 deployment.
-- Nginx release activation.
-- Post-deployment HTTP tests.
-- Browser smoke tests.
-- Evidence upload.
-- Rollback.
-
-### 1.10 AWS Infrastructure Workflow
-
-Explain:
-
-1. Terraform state bucket bootstrap.
-2. Remote backend configuration.
-3. Terraform initialization.
-4. Terraform formatting.
-5. Terraform validation.
-6. Terraform planning.
-7. Approval.
-8. Terraform apply.
-9. EC2 verification.
-10. S3 verification.
-11. Nginx verification.
-12. Infrastructure inventory.
-13. Cleanup.
-
-Do not provision or destroy infrastructure without explicit approval.
-
-### 1.11 Monitoring and Observability
-
-Document:
-
-- EC2 CPU monitoring.
-- Memory monitoring.
-- Disk monitoring.
-- Network monitoring.
-- Website availability.
-- Nginx access logs.
-- Nginx error logs.
-- HTTP request rate.
-- HTTP 4xx and 5xx.
-- HTTP P95 latency.
-- Browser page load.
-- JavaScript exceptions.
-- Ticket submission success.
-- Ticket submission failure.
-- Browser traces.
-- Grafana dashboards.
-- Alerts.
-- Notifications.
-- Load testing.
-
-Explain the difference between infrastructure monitoring and browser business-function monitoring.
-
-### 1.12 Functional Requirement Traceability
-
-Create a matrix for FR-01 through FR-10.
-
-Columns:
-
-- Requirement ID.
-- Requirement description.
-- Implementation files.
-- Responsible member.
-- Test file.
-- Expected result.
-- Actual verification status.
-
-### 1.13 Responsive Verification
-
-Verify:
-
-- Mobile: 375 � 667.
-- Tablet: 768 � 1024.
-- Desktop: 1440 � 900.
-
-Test:
-
-- Navigation.
-- Dashboard.
-- Service catalogue.
-- Ticket form.
-- Confirmation.
-- My Tickets.
-- Filtering.
-- Status controls.
-
-Record horizontal overflow and accessibility issues.
-
-### 1.14 Testing Strategy
-
-Document:
-
-- HTML validation.
-- CSS validation.
-- JavaScript syntax validation.
-- JSON validation.
-- Playwright tests.
-- localStorage tests.
-- Lifecycle tests.
-- Accessibility tests.
-- Responsive tests.
-- HTTP smoke tests.
-- Deployment verification.
-- Monitoring verification.
-
-### 1.15 Troubleshooting Guide
-
-Include practical troubleshooting for:
-
-- JavaScript errors.
-- Missing categories.
-- Ticket creation failure.
-- Invalid localStorage.
-- Playwright failures.
-- Terraform initialization errors.
-- S3 backend errors.
-- EC2 access problems.
-- Nginx errors.
-- GitHub Actions failures.
-- Prometheus targets down.
-- Loki logs missing.
-- Tempo traces missing.
-- Grafana dashboard empty.
-- Browser collector unreachable.
-
-### 1.16 Project Completion Checklist
-
-Include frontend, functionality, tests, infrastructure, CI/CD, monitoring, documentation, and defence readiness.
-
-### 1.17 Version Control Instructions
-
-Explain that Git operations are managed manually by the project owner and team.
-
-Do not execute Git commands.
-
-### 1.18 Future Release Roadmap
-
-Document the intended future stages:
-
-- v2.0.0: CR-001 enhancement and controlled incident exercise.
-- v2.0.1: Corrective hotfix and recovery.
-
-Do not implement either release during the v1.0.0 stage.
-
-### FLOW.md Maintenance Rule
-
-Whenever architecture, files, dependencies, execution steps, monitoring, testing, or deployment configuration changes, update `FLOW.md`.
-
-Never describe unimplemented features as completed.
-
----
-
-# 2. STRICT GIT COMMAND RESTRICTION
-
-**THIS IS A MANDATORY USER CONTROL REQUIREMENT.**
-
-I will execute all Git commands manually.
-
-You must NOT execute any Git command automatically during project creation, modification, testing, deployment preparation, or validation.
-
-Prohibited commands include:
-
-- `git init`
-- `git status`
-- `git add`
-- `git commit`
-- `git push`
-- `git pull`
-- `git clone`
-- `git checkout`
-- `git switch`
-- `git branch`
-- `git merge`
-- `git fetch`
-- `git reset`
-- `git rebase`
-- `git log`
-- `git diff`
-- `git tag`
-- Any other Git command.
-
-Additional restrictions:
-
-1. Do not initialize a Git repository.
-2. Do not stage files.
-3. Do not create commits.
-4. Do not push or pull.
-5. Do not create branches.
-6. Do not create tags.
-7. Do not merge branches.
-8. Do not execute Git commands through terminal scripts.
-9. Do not instruct an IDE agent to execute Git commands.
-10. Do not perform Git operations as side effects.
-11. Do not automatically trigger GitHub Actions.
-12. Do not create or modify remote repositories.
-
-You may create `.github/workflows/` YAML files as ordinary project files.
-
-Their workflow triggers may describe the intended GitHub automation, but you must not activate them through Git operations.
-
-When implementation is complete:
-
-- Stop.
-- Report created files.
-- Report validation results.
-- Report remaining configuration.
-- Wait for manual Git instructions.
-
----
-
-# 3. PROJECT TECHNOLOGY STACK
-
-## Frontend
-
-- HTML5.
-- CSS3.
-- Vanilla JavaScript ES6+.
-- Static JSON.
-- Browser localStorage.
-
-Do not use:
-
-- React.
-- Angular.
-- Vue.
-- Next.js.
-- Express application backend.
-- Flask application backend.
-- Application database.
-
-Node.js may be used for development tooling and Playwright testing, but not as the ticket application backend.
-
-## Infrastructure
-
-- AWS.
-- Terraform.
-- One small approved Linux EC2 instance.
-- EBS.
-- VPC.
-- Subnet.
-- Internet Gateway.
-- Route Table.
-- Security Group.
-- Nginx.
-- Exactly three private S3 buckets.
-
-## Testing
-
-- Playwright.
-- HTML validation.
-- CSS validation.
-- JavaScript syntax validation.
-- JSON validation.
-- Browser smoke tests.
-- Responsive testing.
-- Accessibility checks.
-
-## CI/CD
-
-- GitHub.
-- Pull requests.
-- GitHub Actions.
-- ZIP packaging.
-- SHA-256 checksums.
-- Release manifests.
-- S3 artifact storage.
-- Approved EC2 deployment mechanism.
-- Post-deployment verification.
-- Rollback preparation.
-- Evidence archiving.
-
-Prefer preconfigured AWS Systems Manager for EC2 deployment.
-
-Do not assume SSH/SCP access is available.
-
-Do not create or modify IAM policies.
-
-## Observability
-
-- Docker Compose.
-- Grafana.
-- Prometheus.
-- Node Exporter.
-- Blackbox Exporter.
-- Loki.
-- Tempo.
-- Grafana Alloy.
-- OpenTelemetry Web SDK or suitable approved browser telemetry library.
-- k6.
-
-Do not add unnecessary technologies.
-
----
-
-# 4. PROJECT ARCHITECTURE AND STORAGE RULES
-
-The application must be a browser-based IT support portal.
-
-There must be:
-
-- No application backend.
-- No database.
-- No real employee directory integration.
-- No real ITSM integration.
-- No enterprise ticket database.
-- No server-side ticket processing.
-- No real employee information.
-- No real confidential support tickets.
-
-All ticket information must be stored in browser localStorage.
-
-Use these localStorage keys consistently:
-
-- `servicedesk_tickets_v1`
-- `servicedesk_ticket_history_v1`
-- `servicedesk_release_version`
-
-Ticket history may be embedded within ticket records if that is simpler and avoids duplicated state.
-
-The release version must also be available from the deployed release configuration.
-
-## Important limitations
-
-1. localStorage is browser-specific.
-2. Tickets are not shared across devices.
-3. Tickets are not shared across employees.
-4. Ticket statistics are local browser statistics.
-5. This is not a production enterprise helpdesk.
-6. No real SLA enforcement exists.
-7. No real backend ticket synchronization exists.
-8. Simulated ticket status is not infrastructure health.
-9. Browser telemetry requires a reachable authorized collector.
-10. Telemetry failure must not break ticket functionality.
-
-Use fictional employee IDs and ticket information only.
-
----
-
-# 5. REQUIRED MASTER PROJECT FOLDER STRUCTURE
-
-Create the following structure:
+Keep application source at the repository root and all test tooling under `testing/`.
 
 ```text
 servicedesk-pro/
- 
- 
+├── index.html
+├── VERSION
+├── css/
+├── data/
+├── js/
+├── testing/
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── playwright.config.js
+│   └── tests/
+│       ├── application.spec.js
+│       ├── ticket-workflow.spec.js
+│       └── validation.spec.js
+├── infra/
+│   ├── bootstrap/
+│   └── workload/
+├── monitoring/
+├── scripts/
+├── docs/
+├── members/
+└── .github/workflows/
+```
 
+`testing/package.json`, its lock file, Playwright config and exactly three `*.spec.js` files belong in `testing/`. Do not add a root package manifest or a second app snapshot.
 
+## Team ownership and branches
 
+| Member | Name | Role | Branch |
+|---|---|---|---|
+| 1 | Kamil | UI, catalogue, accessibility, responsive layout | `feature/service-catalogue` |
+| 2 | Abinaya | Validation, ticket logic, browser storage/lifecycle and tests | `feature/ticket-workflow` |
+| 3 | Nisha | Terraform, approved AWS infrastructure and deployment-role trust | `feature/nisha-terraform-deployment` |
+| 4 | Ishwa | PR validation, release packaging and approved deployment automation | `feature/ci-cd` |
+| 5 | Mano | Monitoring, approved telemetry and reliability evidence | `feature/observability` |
 
- 
+Each member must make a meaningful reviewed contribution and hand off the PR, commit SHA, checks and blockers. See the role guides under `members/`.
 
+## Ordered implementation and delivery steps
+
+1. Read the case study, this prompt, `README.md` and `FLOW.md`.
+2. Inspect the repository and keep only the v1.0.0 application baseline.
+3. Implement the root HTML, CSS, category JSON and JavaScript ticket flow.
+4. Keep identifiers/contracts coordinated between Kamil's UI and Abinaya's logic/tests.
+5. Keep browser test files consolidated under `testing/tests/` (three files total).
+6. Verify responsive layouts at 375×667, 768×1024 and 1440×900.
+7. Run tests and validators from `testing/`:
+
+   ```sh
+   cd testing
+   npm ci
+   npx playwright install chromium
+   npm run validate:html
+   npm run validate:css
+   npm run validate:js
+   npm run validate:json
+   npm test
+   ```
+
+8. Review Terraform and the AWS prerequisites; do not create or alter cloud resources during local validation.
+9. Bootstrap the encrypted/versioned state bucket before configuring the workload S3 backend and lockfile.
+10. Create a saved workload plan and inspect all resources, IAM trust, permissions, network exposure and cost.
+11. Obtain administrator approval for the exact saved plan before any `terraform apply`.
+12. Verify Terraform outputs, EC2/SSM/Nginx, all three buckets and the OIDC role before configuring GitHub.
+13. Configure protected GitHub environment approval and repository variables from verified Terraform outputs.
+14. Validate on pull requests; package and deploy only from reviewed protected `main` through the approved release workflow.
+15. Verify SSM completion, HTTP and browser ticket workflow; publish sanitized evidence only.
+16. Record only observed monitoring values and verified results.
+17. Remove resources only with separate administrator approval and a reviewed destroy plan.
+18. Update `FLOW.md`, the case study and directly related guides when architecture or execution changes.
+
+## Terraform, AWS and GitHub OIDC
+
+The AWS account reference is **868859238853**. Nisha's AWS username is **participant20**; do not assume that it is the name of the locally configured CLI profile. Verify the AWS identity and account before running Terraform.
+
+The Terraform workload uses `mk27mk27/servicedesk-pro` with immutable GitHub owner ID `196591413`, repository ID `1497563119`, and protected branch `main`. The expected OIDC subject is:
+
+```text
+repo:mk27mk27@196591413/servicedesk-pro@1497563119:ref:refs/heads/main
+```
+
+The IAM OIDC provider ARN is:
+
+```text
+arn:aws:iam::868859238853:oidc-provider/token.actions.githubusercontent.com
+```
+
+Terraform may create this account-level GitHub OIDC provider only if it is absent, plus role `servicedesk-github-actions-deploy`. The role trust must require audience `sts.amazonaws.com` and the exact subject above. Its permissions must be limited to project release/evidence S3 operations and the approved SSM deployment target. It must not administer IAM or pass roles. The EC2 instance profile remains administrator-provisioned; do not create IAM users or store long-lived AWS keys.
+
+Bootstrap creates the state bucket. Workload creates the releases and evidence buckets: exactly three buckets total. All remain private, encrypted and protected from public access. Keep `.tfvars`, backend configuration, state, saved plans and sensitive outputs out of Git and public evidence.
+
+Run Terraform format, backend-disabled validation and plan review locally. An AWS plan/apply is a separate authorized operation; never use `-auto-approve`, disable state locking, bypass approval or destroy shared resources to troubleshoot.
+
+## Git and pull-request procedure
+
+Provide manual commands for the user/team to run; do not perform remote repository writes unless explicitly asked. Each member should:
+
+1. Clone `https://github.com/mk27mk27/servicedesk-pro.git`.
+2. Update `develop` with a fast-forward pull.
+3. Create or switch to the assigned feature branch from the team table.
+4. Implement only owned/reviewed changes and run the relevant checks.
+5. Inspect `git status`, `git diff --check` and the complete diff.
+6. Stage only explicit reviewed paths; never use `git add .`.
+7. Commit with a meaningful message and push the feature branch.
+8. Open a PR into `develop`, request a different reviewer, address feedback and rerun checks.
+9. Merge to protected branches only under repository policy.
+
+Do not commit, push, create a PR, merge, tag or trigger a release unless the user explicitly requests that action.
+
+## Documentation and reporting
+
+Keep `README.md`, `FLOW.md`, `reqirumet.md`, the member guides, Terraform runbook, deployment/rollback guides and monitoring guide consistent with the v1.0.0 baseline. Include complete manual clone/branch/test/stage/commit/push/PR steps for members. The Nisha single-page HTML guide must list every Terraform/deployment step, approval boundary, actual AWS account and participant username.
+
+Never claim infrastructure, deployment, tests, monitoring or cleanup succeeded unless verified. Distinguish application checks from live AWS/telemetry checks. Do not include real ticket data, credentials, private state/plans or secret-bearing logs in reports.

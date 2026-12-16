@@ -1,4 +1,0 @@
-# Replace every example value with administrator-approved values before use.
-aws_region    = "ap-south-1"
-account_id    = "123456789012"
-bucket_prefix = "example-team-suffix"

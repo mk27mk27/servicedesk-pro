@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ServiceDesk Pro v1.0.0 team roles and step-by-step member guides.">
+  <title>ServiceDesk Pro — Member Guides</title>
+  <style>
+    :root{font-family:system-ui,"Segoe UI",sans-serif;color:#17243a;background:#f4f7fb;line-height:1.55}
+    *{box-sizing:border-box}
+    body{margin:0}
+    header{padding:2.5rem max(1.25rem,calc((100vw - 1060px)/2));background:linear-gradient(120deg,#0b1c34,#174b81);color:#fff}
+    header p{max-width:70ch;color:#d7e8ff}
+    main{max-width:1060px;margin:2rem auto;padding:0 1rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+    article{background:#fff;border:1px solid #d7e0ed;border-radius:14px;padding:1.2rem}
+    a{color:#135bb8;font-weight:650}
+  </style>
+</head>
+<body>
+  <header>
+    <p>TEAM MEMBER HANDOVER · SERVICE DESK PRO · v1.0.0</p>
+    <h1>Role guides and project workflow</h1>
+    <p>Each guide gives the member's assigned work, validation steps, and the complete clone → branch → commit → push → pull-request handoff. The project baseline is v1.0.0.</p>
+    <nav><a href="team-workflow.html">Shared team workflow</a> · <a href="../README.md">Project README</a> · <a href="../reqirumet.md">Case study</a></nav>
+  </header>
+  <main>
+    <h2>Member responsibilities</h2>
+    <section class="grid">
+      <article><h3>Member 1 — Kamil, UI</h3><p>Home page, six-category service catalogue, accessible form presentation, and responsive layouts.</p><a href="kamil/README.md">Open Kamil's step-by-step guide</a></article>
+      <article><h3>Member 2 — Abinaya, application logic</h3><p>Input validation, ticket operations, browser-local storage, lifecycle, and consolidated regression tests.</p><a href="abinaya/README.md">Open Abinaya's step-by-step guide</a></article>
+      <article><h3>Member 3 — Nisha, cloud</h3><p>Terraform state bootstrap, approved AWS workload, OIDC deployment role, verification, and cleanup safeguards.</p><a href="nisha-terraform-deployment.html">Open Nisha's complete Terraform/deployment guide</a> · <a href="nisha/README.md">Role handoff</a></article>
+      <article><h3>Member 4 — Ishwa, DevOps</h3><p>Pull-request checks, approved release packaging, GitHub OIDC/SSM workflow, post-deployment checks, and rollback.</p><a href="ishwa/README.md">Open Ishwa's step-by-step guide</a></article>
+      <article><h3>Member 5 — Mano, SRE</h3><p>Local observability, approved telemetry configuration, reliability checks, and evidence boundaries.</p><a href="mano/README.md">Open Mano's step-by-step guide</a></article>
+    </section>
+    <h2>Project-wide instructions</h2>
+    <p>Use fictional tickets, test from <code>testing/</code>, keep Terraform state and credentials private, and never apply/destroy AWS infrastructure without administrator approval for the exact plan.</p>
+    <p><a href="../docs/terraform-runbook.md">Terraform runbook</a> · <a href="../docs/monitoring-guide.md">Monitoring guide</a> · <a href="../FLOW.md">Architecture and project flow</a></p>
+  </main>
+</body>
+</html>

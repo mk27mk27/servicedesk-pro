@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Complete ServiceDesk Pro v1.0.0 team roles, testing, Git push, pull-request and release steps.">
+  <title>ServiceDesk Pro — Team Workflow v1.0.0</title>
+  <style>
+    :root{font-family:system-ui,"Segoe UI",sans-serif;color:#17243a;background:#f4f7fb;line-height:1.6}
+    *{box-sizing:border-box}
+    body{margin:0}
+    header{padding:2.5rem max(1.2rem,calc((100vw - 1060px)/2));background:linear-gradient(120deg,#0b1c34,#174b81);color:#fff}
+    header p{max-width:75ch;color:#d7e8ff}
+    main{max-width:1060px;margin:2rem auto;padding:0 1rem}
+    section{background:#fff;border:1px solid #d7e0ed;border-radius:14px;padding:1.2rem;margin:1rem 0}
+    .warn{border-left:5px solid #d58a14;background:#fff8e9}
+    pre{white-space:pre-wrap;overflow:auto;background:#0c1729;color:#e7edf7;padding:1rem;border-radius:10px}
+    code{font-family:Consolas,monospace;overflow-wrap:anywhere}
+    a{color:#135bb8}
+    table{width:100%;border-collapse:collapse}
+    th,td{border:1px solid #d7e0ed;padding:.6rem;text-align:left;vertical-align:top}
+    @media(max-width:640px){header{padding:1.5rem 1rem}section{padding:1rem}table{font-size:.9rem}}
+  </style>
+</head>
+<body>
+  <header>
+    <p>SERVICE DESK PRO · TEAM EXECUTION · VERSION 1.0.0</p>
+    <h1>Member-by-member delivery guide</h1>
+    <p>Follow these shared steps for every feature: clone, create the assigned branch, implement only the role's scope, validate, review/stage, commit, push, open a pull request, and hand off. Nisha's page contains the expanded Terraform and deployment sequence.</p>
+    <nav><a href="index.html">Member guides</a> · <a href="nisha-terraform-deployment.html">Nisha's Terraform guide</a> · <a href="../README.md">Project README</a> · <a href="../FLOW.md">Architecture flow</a></nav>
+  </header>
+  <main>
+    <section class="warn">
+      <h2>Version and safety boundaries</h2>
+      <p>The only application release in scope is <strong>v1.0.0</strong>. The app has no backend: tickets use fictional data stored in the local browser. Do not introduce enhancement/exercise behavior, enter real employee data, or describe simulated states as live monitoring.</p>
+      <p>AWS account reference: <strong>868859238853</strong>. Current operator IAM user: <strong>participant17</strong>. Terraform creates a separate EC2 role/profile; the operator user is not attached to EC2. The example allows public HTTP on port 80 only; narrow its CIDR if needed. AWS apply, deployment, or destroy requires explicit administrator approval of the verified account and exact plan.</p>
+    </section>
+    <section>
+      <h2>1. Team roles and owned work</h2>
+      <table>
+        <thead><tr><th>Member</th><th>Branch</th><th>Scope</th><th>Guide</th></tr></thead>
+        <tbody>
+          <tr><td>Kamil — UI</td><td><code>feature/service-catalogue</code></td><td><code>index.html</code>, <code>css/</code>, <code>data/categories.json</code>, layout/accessibility</td><td><a href="kamil/README.md">Kamil guide</a></td></tr>
+          <tr><td>Abinaya — application logic</td><td><code>feature/ticket-workflow</code></td><td><code>js/</code> ticket validation/storage/lifecycle and <code>testing/tests/</code></td><td><a href="abinaya/README.md">Abinaya guide</a></td></tr>
+          <tr><td>Nisha — cloud</td><td><code>feature/nisha-terraform-deployment</code></td><td><code>infra/</code>, AWS/OIDC plan, account verification</td><td><a href="nisha-terraform-deployment.html">Complete Terraform guide</a></td></tr>
+          <tr><td>Ishwa — DevOps</td><td><code>feature/ci-cd</code></td><td><code>.github/workflows/</code>, package/deploy/release checks</td><td><a href="ishwa/README.md">Ishwa guide</a></td></tr>
+          <tr><td>Mano — SRE</td><td><code>feature/observability</code></td><td><code>monitoring/</code>, approved telemetry and reliability evidence</td><td><a href="mano/README.md">Mano guide</a></td></tr>
+        </tbody>
+      </table>
+      <p>Coordinate shared files before editing. The repository owner protects <code>main</code> and <code>develop</code>; no member should force-push or bypass review.</p>
+    </section>
+    <section>
+      <h2>2. Clone and create your assigned feature branch</h2>
+      <p>Run from the folder where you store projects. The cloned repository root is the project root; do not enter a nested <code>servicedesk-pro-main</code> directory.</p>
+      <pre><code>git clone https://github.com/mk27mk27/servicedesk-pro.git
+cd servicedesk-pro
+git status --short
+git fetch origin
+git switch develop
+git pull --ff-only origin develop
+git switch -c YOUR_ASSIGNED_BRANCH</code></pre>
+      <p>Replace <code>YOUR_ASSIGNED_BRANCH</code> with the exact branch from the table. If it already exists, use <code>git switch YOUR_ASSIGNED_BRANCH</code> followed by <code>git pull --ff-only origin YOUR_ASSIGNED_BRANCH</code>. If <code>develop</code> is missing, ask the repository owner instead of choosing another base.</p>
+    </section>
+    <section>
+      <h2>3. Implement and validate</h2>
+      <ol>
+        <li>Read the case study and your member guide. Confirm your owned files and coordinate DOM/category contracts with teammates.</li>
+        <li>Use fictional IDs and ticket content only. Keep credentials, actual <code>.tfvars</code>, state/plans, generated monitoring secrets and reports out of Git.</li>
+        <li>For the app checks, run the following from the repository root:</li>
+      </ol>
+      <pre><code>cd testing
+npm ci
+npx playwright install chromium
+npm run validate:html
+npm run validate:css
+npm run validate:js
+npm run validate:json
+npm test
+cd ..</code></pre>
+      <p>There are exactly three Playwright spec files in <code>testing/tests/</code>. For Nisha's Terraform, use the separate ordered runbook and do not apply without approval. For monitoring, report only signals actually observed from approved targets.</p>
+    </section>
+    <section>
+      <h2>4. Review, stage, commit, and push</h2>
+      <p>First inspect your complete working tree and stage only explicit paths that you changed and reviewed. Replace the sample path with your role's actual files; never use <code>git add .</code>.</p>
+      <pre><code>git status --short
+git diff --check
+git diff -- path/to/your/changed/files
+git add path/to/your/reviewed/files
+git diff --cached --check
+git diff --cached
+git commit -m "type: describe the reviewed change"
+git push -u origin YOUR_ASSIGNED_BRANCH</code></pre>
+      <p>For later commits to the same branch, use <code>git push</code>. Never force-push a shared branch. If a command fails or stages an unexpected file, stop and inspect before continuing.</p>
+    </section>
+    <section>
+      <h2>5. Open and complete the pull request</h2>
+      <ol>
+        <li>Open GitHub and create a pull request from your pushed feature branch into <code>develop</code>.</li>
+        <li>Describe the requirement, files changed, test commands/results, and any known blocker. Attach only sanitized evidence.</li>
+        <li>Request a teammate reviewer, wait for required CI and human approval, and address feedback on the same branch.</li>
+        <li>After changes, rerun relevant checks, commit, and push. Merge only through repository policy.</li>
+        <li>After merge, update your local <code>develop</code> with <code>git switch develop</code> and <code>git pull --ff-only origin develop</code>.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>6. Release and handoff</h2>
+      <p>Only a reviewed, tested pull request approved for the protected release path may reach <code>main</code>. The release workflow tests and packages v1.0.0, then waits for the <code>approved-production</code> environment reviewer before OIDC-based AWS deployment. Record the commit, workflow run, test evidence and verified outcome. Do not claim a deployment until HTTP and browser checks pass.</p>
+      <p>Share the PR link, commit SHA, checks/results and any remaining blockers with the next owner. Follow <a href="nisha-terraform-deployment.html">Nisha's guide</a> for every Terraform/AWS step and the role-specific pages for implementation details.</p>
+    </section>
+  </main>
+</body>
+</html>

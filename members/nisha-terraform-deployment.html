@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Single-page Nisha guide for the ServiceDesk Pro v1.0.0 AWS Terraform, GitHub OIDC, deployment, testing and Git workflow.">
+  <title>Nisha | ServiceDesk Pro v1.0.0 Terraform and Deployment Guide</title>
+  <style>
+    :root{font-family:system-ui,"Segoe UI",sans-serif;line-height:1.6;color:#17243a;background:#f3f6fb;scroll-behavior:smooth}
+    *{box-sizing:border-box}
+    body{margin:0}
+    header{padding:2.5rem max(1.2rem,calc((100vw - 1060px)/2));background:linear-gradient(120deg,#0b1c34,#174b81);color:#fff}
+    header p{max-width:70ch;color:#d7e8ff}
+    nav{display:flex;flex-wrap:wrap;gap:.8rem}
+    nav a{color:#fff}
+    main{max-width:1060px;margin:2rem auto;padding:0 1rem}
+    section{background:#fff;border:1px solid #d7e0ed;border-radius:14px;padding:1.2rem;margin:1rem 0;box-shadow:0 4px 16px #16304c0a}
+    .warn{border-left:5px solid #d58a14;background:#fff8e9}
+    .ok{border-left:5px solid #16834d;background:#effaf6}
+    pre{white-space:pre-wrap;overflow:auto;background:#0c1729;color:#e7edf7;padding:1rem;border-radius:10px}
+    code{font-family:Consolas,monospace;overflow-wrap:anywhere}
+    a{color:#135bb8}
+    table{width:100%;border-collapse:collapse}
+    th,td{border:1px solid #d7e0ed;padding:.6rem;text-align:left;vertical-align:top}
+    footer{max-width:1060px;margin:2rem auto;padding:1rem;color:#44536a}
+    @media(max-width:640px){header{padding:1.5rem 1rem}section{padding:1rem}table{font-size:.9rem}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Nisha — Terraform and Deployment Guide</h1>
+    <p>One complete runbook for the ServiceDesk Pro <strong>v1.0.0 baseline</strong>: repository setup, local tests, approved AWS access, Terraform bootstrap and workload, Terraform-managed GitHub OIDC IAM role, GitHub Actions release, verification, Git push and safe cleanup.</p>
+    <nav aria-label="Related project pages">
+      <a href="team-workflow.html">Team execution guide</a>
+      <a href="../README.md">Project README</a>
+      <a href="../docs/terraform-runbook.md">Terraform runbook</a>
+    </nav>
+  </header>
+  <main>
+    <section class="warn">
+      <h2>Read before running commands</h2>
+      <p>This guide is not AWS authorization. Do not run <code>terraform apply</code>, deploy, or <code>terraform destroy</code> until the sandbox administrator approves the account, region, exact saved plan, resource costs and cleanup plan. Use only the approved sandbox and authorized role. Never commit credentials, real <code>.tfvars</code>, backend files, state, plans, or environment files.</p>
+      <p>The AWS account is <strong>868859238853</strong>. The current Terraform operator is IAM user <strong>participant17</strong>; use that identity only if authorized by the account administrator. This operator identity is not the EC2 instance profile. Do not create access keys or additional IAM users.</p>
+      <p>The project source is <code>https://github.com/mk27mk27/servicedesk-pro</code>. Confirm this exact repository and its protected <code>main</code> branch before configuring OIDC.</p>
+    </section>
+
+    <section>
+      <h2>Step 1 — Clone the repository and create your branch</h2>
+      <p>Run from a terminal in the folder where you keep project work. The repository root contains <code>infra/</code>, <code>testing/</code>, <code>index.html</code> and <code>VERSION</code>; do not enter a nested project folder.</p>
+      <pre><code>git clone https://github.com/mk27mk27/servicedesk-pro.git
+cd servicedesk-pro
+git status --short
+git fetch origin
+git switch develop
+git pull --ff-only origin develop
+git switch -c feature/nisha-terraform-deployment</code></pre>
+      <p>If <code>develop</code> is intentionally absent, stop and ask the repository owner which integration branch to use. Do not push directly to <code>main</code>.</p>
+    </section>
+
+    <section>
+      <h2>Step 2 — Confirm the v1.0.0 baseline and run local tests</h2>
+      <p>The release version is read from <code>VERSION</code>. Test tooling and its lock file live under <code>testing/</code>; the app itself remains at the repository root.</p>
+      <pre><code>cat VERSION
+cd testing
+npm ci
+npx playwright install chromium
+npm run validate:html
+npm run validate:css
+npm run validate:js
+npm run validate:json
+npm test
+cd ..</code></pre>
+      <p>Expected: <code>1.0.0</code> and three Playwright spec files. Fix local failures before proposing infrastructure changes. The test server serves the repository root and binds to loopback.</p>
+    </section>
+
+    <section>
+      <h2>Step 3 — Verify AWS identity, account and region</h2>
+      <p>First obtain authorized AWS CLI access. In Linux/macOS Bash, choose the configured profile that returns the approved account. The local profile name may differ from the IAM username <code>participant17</code>.</p>
+      <pre><code>aws configure list-profiles
+export AWS_PROFILE=YOUR_APPROVED_PROFILE
+aws sts get-caller-identity
+aws configure get region</code></pre>
+      <p>Confirm the returned <code>Account</code> is exactly <code>868859238853</code>. Use the approved region (the checked-in example is <code>ap-south-1</code>). If the account, identity or region differs, stop. Do not put credentials in the repository or Terraform variables.</p>
+    </section>
+
+    <section>
+      <h2>Step 4 — Review Terraform inputs and existing IAM OIDC provider</h2>
+      <p>The checked-in workload example has <code>create_github_oidc = true</code>. This account's earlier AWS CLI output listed the account-level provider ARN below, so the example also sets <code>existing_github_oidc_provider_arn</code> to reuse it and avoid a duplicate. If a fresh AWS check shows no provider, clear that ARN in your private variables file; with the create flag still true, Terraform will plan to create it. Confirm the provider's audience includes <code>sts.amazonaws.com</code> before using it. The Terraform config creates the GitHub Actions IAM deployment role in either case.</p>
+      <pre><code>aws iam list-open-id-connect-providers
+aws iam get-open-id-connect-provider \
+  --open-id-connect-provider-arn arn:aws:iam::868859238853:oidc-provider/token.actions.githubusercontent.com \
+  --query 'ClientIDList' --output json</code></pre>
+      <p>The expected repository identity is owner ID <code>196591413</code>, repository ID <code>1497563119</code>, and this exact main-branch subject:</p>
+      <pre><code>repo:mk27mk27@196591413/servicedesk-pro@1497563119:ref:refs/heads/main</code></pre>
+      <p>The trust policy also requires audience <code>sts.amazonaws.com</code>. Terraform creates the role <code>servicedesk-github-actions-deploy</code> with scoped S3/SSM permissions. Terraform also creates the EC2 role and instance profile <code>servicedesk-ec2-profile</code>, attaches <code>AmazonSSMManagedInstanceCore</code>, and grants read-only access to this project's release objects. The IAM user <code>participant17</code> remains only the Terraform operator identity.</p>
+    </section>
+
+    <section>
+      <h2>Step 5 — Bootstrap the private Terraform state bucket</h2>
+      <ol>
+        <li>Use <code>infra/bootstrap/terraform.tfvars.example</code> directly as the input file; no copy or editor step is required. Confirm account <code>868859238853</code>, approved region and a globally unique bucket prefix.</li>
+        <li>Review the bootstrap Terraform. It creates only the state bucket, with versioning, encryption and public-access blocks. The state bucket must exist before workload backend initialization.</li>
+        <li>Format, initialize without a backend, validate, save and inspect a plan. The saved plan is private and must not be committed.</li>
+      </ol>
+      <pre><code>terraform fmt -check -recursive infra
+terraform -chdir=infra/bootstrap init -backend=false
+terraform -chdir=infra/bootstrap validate
+terraform -chdir=infra/bootstrap plan -input=false -var-file=terraform.tfvars.example -out=/tmp/servicedesk-bootstrap.tfplan
+terraform -chdir=infra/bootstrap show -no-color /tmp/servicedesk-bootstrap.tfplan</code></pre>
+      <p>Review the exact plan with the administrator. Only after written approval for this exact plan, apply it using <code>terraform -chdir=infra/bootstrap apply /tmp/servicedesk-bootstrap.tfplan</code>. Keep and protect the bootstrap state; never upload it to GitHub. If the bucket prefix is already taken or not approved, change it in a private local tfvars file and use that file instead of the example.</p>
+    </section>
+
+    <section>
+      <h2>Step 6 — Configure the workload and remote backend</h2>
+      <ol>
+        <li>Use <code>infra/workload/terraform.tfvars.example</code> directly. Its bucket prefix matches the created team4 state bucket, repository IDs are populated, <code>create_github_oidc</code> is true, and the existing provider ARN is supplied so Terraform reuses it without a duplicate.</li>
+        <li>No existing EC2 instance profile is needed: the workload creates one. The example opens website HTTP to <code>0.0.0.0/0</code> (the whole IPv4 internet); restrict it to your client CIDR if public access is not intended. The requested instance type is <code>t3.medium</code>; review cost and obtain approval before applying.</li>
+        <li>Keep the repository identity exact: <code>mk27mk27/servicedesk-pro</code>, owner ID <code>196591413</code>, repository ID <code>1497563119</code>, branch <code>main</code>. Keep <code>create_github_oidc = true</code>. Keep the provider ARN populated if it exists; set that ARN to an empty string only if the AWS check confirms no provider.</li>
+        <li>Create the ignored backend file shown below. The configured S3 state bucket must match the name output by the bootstrap stack.</li>
+      </ol>
+      <pre><code>STATE_BUCKET=$(terraform -chdir=infra/bootstrap output -raw state_bucket_name)
+cat &gt; infra/workload/backend.hcl &lt;&lt;EOF
+bucket         = "$STATE_BUCKET"
+key            = "workload/terraform.tfstate"
+region         = "ap-south-1"
+encrypt        = true
+use_lockfile   = true
+EOF
+terraform -chdir=infra/workload init -backend=false
+terraform -chdir=infra/workload validate
+terraform -chdir=infra/workload init -backend-config=backend.hcl
+terraform fmt -check -recursive infra</code></pre>
+      <p>Replace the sample bucket name and region if your approved inputs differ. This is an Amazon Linux/Nginx workload; Windows Exporter configuration does not apply. If backend initialization or locking fails, stop and ask the administrator to reconcile state; do not disable locking or switch silently to local state.</p>
+    </section>
+
+    <section>
+      <h2>Step 7 — Plan and review the complete workload</h2>
+      <pre><code>terraform -chdir=infra/workload plan -input=false -var-file=terraform.tfvars.example -out=/tmp/servicedesk-workload.tfplan
+terraform -chdir=infra/workload show -no-color /tmp/servicedesk-workload.tfplan</code></pre>
+      <p>Confirm the saved plan is the one reviewed and approved. Check all of the following before any apply:</p>
+      <ul>
+        <li>Expected VPC/subnet/routes/security group, one Amazon Linux EC2 instance, Terraform-created EC2 role/profile, and approved instance cost.</li>
+        <li>Three private S3 buckets total across bootstrap and workload: state, releases and evidence; all encrypted, versioned where configured, and public access blocked.</li>
+        <li>Role <code>servicedesk-github-actions-deploy</code> with the immutable owner/repository IDs, <code>main</code>-only subject and <code>sts.amazonaws.com</code> audience.</li>
+        <li>If the provider ARN is empty, the plan creates the GitHub OIDC provider; if populated, it reuses that provider without managing or duplicating it. In both cases the plan creates the deployment role, whose policy is limited to release/evidence artifact operations and SSM deployment actions; no IAM administration, <code>iam:PassRole</code>, broad wildcards, or unrelated account access.</li>
+        <li>HTTP uses the configured client CIDR. The example exposes port 80 to all IPv4 addresses; narrow it if that is not intended. No SSH or exporter/collector ports are exposed.</li>
+        <li>No unexpected resource replacement, destruction, state drift, or charges.</li>
+      </ul>
+      <p>Terraform formatting, validation and planning do not create resources. Request administrator approval for this exact saved plan and its estimated cost.</p>
+    </section>
+
+    <section class="warn">
+      <h2>Step 8 — Apply only the approved saved plan</h2>
+      <p>This is the point where real AWS resources and charges may be created. Proceed only after explicit authorization for the exact saved workload plan and while using the verified account from Step 3.</p>
+      <pre><code>terraform -chdir=infra/workload apply /tmp/servicedesk-workload.tfplan</code></pre>
+      <p>If the plan is stale or Terraform asks to create a different plan, cancel, generate a fresh plan, and repeat review/approval. Do not use <code>-auto-approve</code>.</p>
+    </section>
+
+    <section>
+      <h2>Step 9 — Record outputs and verify the IAM trust</h2>
+      <pre><code>terraform -chdir=infra/workload output
+terraform -chdir=infra/workload output -raw github_role_arn
+terraform -chdir=infra/workload output -raw github_oidc_provider_arn
+terraform -chdir=infra/workload output -raw github_repository_subject
+terraform -chdir=infra/workload output -raw github_repository_url
+terraform -chdir=infra/workload output -raw website_url</code></pre>
+      <p>Confirm account ID, role ARN, provider ARN, repository URL and subject against the approved values. Check the IAM role's trust and permissions with the administrator. Do not paste state or secret values into issues, logs, screenshots or commits.</p>
+    </section>
+
+    <section>
+      <h2>Step 10 — Configure GitHub Actions OIDC and release approval</h2>
+      <ol>
+        <li>In the GitHub repository, create the protected environment named <code>approved-production</code> and require an authorized reviewer. Protect <code>main</code> with pull-request review and required CI checks.</li>
+        <li>Set these repository <strong>Actions variables</strong> (not credentials or keys) using approved Terraform outputs and the infrastructure inventory:</li>
+      </ol>
+      <table>
+        <thead><tr><th>Variable</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td><code>AWS_DEPLOY_ROLE_ARN</code></td><td>Exact <code>github_role_arn</code> Terraform output</td></tr>
+          <tr><td><code>AWS_REGION</code></td><td>Approved region; example <code>ap-south-1</code></td></tr>
+          <tr><td><code>AWS_ACCOUNT_ID</code></td><td><code>868859238853</code></td></tr>
+          <tr><td><code>EC2_INSTANCE_ID</code></td><td>Approved <code>ec2_instance_id</code> output</td></tr>
+          <tr><td><code>RELEASES_BUCKET</code></td><td>Exact <code>releases_bucket_name</code> output</td></tr>
+          <tr><td><code>EVIDENCE_BUCKET</code></td><td>Exact <code>evidence_bucket_name</code> output</td></tr>
+          <tr><td><code>WEBSITE_URL</code></td><td>Exact approved <code>website_url</code> output</td></tr>
+        </tbody>
+      </table>
+      <p>The release workflow obtains short-lived credentials through GitHub OIDC. Do not add long-lived AWS access keys as GitHub secrets. Ensure GitHub Actions can request an OIDC token and that the role trust subject matches the repository's immutable IDs and protected <code>main</code> branch exactly.</p>
+    </section>
+
+    <section>
+      <h2>Step 11 — Verify the release and live website</h2>
+      <p>After the approved pull request is merged to <code>main</code>, the release workflow runs validation and browser tests, packages the root application as v1.0.0, uploads the artifact, waits for the protected environment approval, deploys through SSM, and runs HTTP/browser checks. Confirm the GitHub Actions run and reviewer approval before treating deployment as authorized.</p>
+      <pre><code>curl.exe --fail --head https://YOUR-APPROVED-WEBSITE-URL/
+$env:BASE_URL = "https://YOUR-APPROVED-WEBSITE-URL"
+Set-Location testing
+npm run test:deployment
+Set-Location ..</code></pre>
+      <p>Replace the placeholder with the approved Terraform website URL; use the approved HTTP/HTTPS scheme. Verify page title/version <code>v1.0.0</code>, create a fictional test ticket, check the deployed browser workflow, and record run URL, commit SHA, artifact checksum, SSM result and verification outcome. Do not use real employee data.</p>
+    </section>
+
+    <section>
+      <h2>Step 12 — Review, commit, push and open a pull request</h2>
+      <p>Use explicit paths and inspect the staged diff so unrelated local files are not included. Include only your reviewed Terraform, testing/workflow and Nisha guide changes.</p>
+      <pre><code>git status --short
+git diff --check
+git add infra/bootstrap infra/workload docs/terraform-runbook.md .github/workflows/pr-validation.yml .github/workflows/release.yml testing members/nisha-terraform-deployment.html
+git diff --cached --check
+git diff --cached --stat
+git diff --cached
+git commit -m "infra: add approved GitHub OIDC deployment role"
+git push -u origin feature/nisha-terraform-deployment</code></pre>
+      <p>Open a pull request from <code>feature/nisha-terraform-deployment</code> into the team's integration branch (normally <code>develop</code>). Link the CI result and sanitized plan summary; never attach state, a saved plan, credentials, or raw sensitive output. After review and integration, the release to <code>main</code> follows Step 10's approval gate.</p>
+    </section>
+
+    <section class="ok">
+      <h2>Step 13 — Close out safely; destroy only by separate approval</h2>
+      <ul>
+        <li>Record only non-secret outputs, resource inventory, the reviewed plan summary, workflow run, test evidence and cleanup owner in the approved project location.</li>
+        <li>Do not destroy a running shared environment at the end of testing. Keep it only for the administrator-approved period and cost limit.</li>
+        <li>If teardown is specifically approved, first inventory dependencies, preserve required artifacts, and ask the administrator to review a fresh <code>terraform plan -destroy</code>. Do not destroy shared OIDC infrastructure or state buckets without explicit ownership approval.</li>
+        <li>After a separately approved teardown, verify the targeted resources are removed, preserve/secure state as instructed, remove local private <code>.tfvars</code>, backend files and plans, and confirm none were staged.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <p><strong>Release baseline:</strong> v1.0.0. <strong>AWS account:</strong> 868859238853. <strong>Terraform operator:</strong> participant17 (IAM user, when authorized). Always follow current administrator approval and repository branch-protection rules.</p>
+  </footer>
+</body>
+</html>
