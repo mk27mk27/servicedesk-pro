@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Complete source for the CI/release workflows and deployment scripts, with all cloud requirements clearly gated."><title>member4 — Ishwa</title><style>
 :root{color-scheme:light;--ink:#17243a;--muted:#52647d;--paper:#f4f7fb;--card:#fff;--line:#d7e0ed;--blue:#135bb8;--navy:#0b1c34;--green:#147d64;--code:#0c1729;--codeink:#e7edf7}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--blue)}.top{background:linear-gradient(120deg,#0b1c34,#174b81);color:white;padding:2.5rem max(1.2rem,calc((100vw - 1100px)/2))}.top p{color:#d7e8ff;max-width:850px}.top h1{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin:.3rem 0}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:.78rem;color:#91c8ff}.layout{max-width:1100px;margin:1.5rem auto;padding:0 1rem;display:grid;grid-template-columns:230px minmax(0,1fr);gap:1.3rem}.toc{align-self:start;position:sticky;top:1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem}.toc strong{display:block;margin-bottom:.5rem}.toc a{display:block;padding:.28rem 0;text-decoration:none;font-size:.92rem}.content{min-width:0}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.35rem;margin:0 0 1rem;box-shadow:0 4px 16px #16304c0a}.card h2{margin:.05rem 0 .7rem;font-size:1.45rem}.card h3{margin:1rem 0 .35rem}.tag{display:inline-block;background:#e8f1ff;color:#174b81;border-radius:20px;padding:.2rem .65rem;font-weight:700;font-size:.8rem}pre{overflow:auto;background:var(--code);color:var(--codeink);border-radius:10px;padding:1rem;line-height:1.5;tab-size:2;white-space:pre}.source{border:1px solid var(--line);border-radius:12px;margin:1rem 0;overflow:hidden}.source summary{cursor:pointer;padding:.75rem 1rem;background:#edf3fa;font-weight:700}.source pre{margin:0;border-radius:0;max-height:70vh}.note{border-left:4px solid #e19c22;background:#fff8e9;padding:.8rem 1rem;border-radius:6px}.ok{border-left-color:var(--green);background:#effaf6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}.tile{border:1px solid var(--line);border-radius:10px;padding:.85rem}.footer{text-align:center;color:var(--muted);padding:2rem}.skip{position:absolute;left:-10000px}.skip:focus{left:1rem;top:1rem;background:white;padding:.5rem;z-index:5}
@@ -22,7 +22,7 @@ npx playwright install chromium
 npm test
 bash scripts/package.sh /tmp/servicedesk-release
 (cd /tmp/servicedesk-release &amp;&amp; sha256sum -c servicedesk-pro-$(cat &quot;$OLDPWD/VERSION&quot;).zip.sha256)
-bash -n scripts/package.sh scripts/preflight.sh scripts/deploy.sh scripts/deploy-remote.sh scripts/smoke-test.sh</code></pre></section><section class="card" id="section-6"><h2>Safety</h2><p>Do not add AWS access keys to GitHub. Do not run deployment against unapproved targets. Infrastructure apply/destroy is a separate manual, reviewed activity and is not triggered by this release workflow.</p></section><section class="card" id="source-index"><h2>Source files</h2><p>Expand a source listing to inspect the full file. These pages are standalone; they need no external fonts, libraries, or network access.</p></section><details class="source" id="src-.github/workflows/pr-validation.yml"><summary>Complete source: <code>.github/workflows/pr-validation.yml</code></summary><pre><code class="language-yml">name: Pull Request Validation
+bash -n scripts/package.sh scripts/preflight.sh scripts/deploy.sh scripts/deploy-remote.sh scripts/smoke-test.sh</code></pre></section><section class="card" id="section-6"><h2>Safety</h2><p>Do not add AWS access keys to GitHub. Do not run deployment against unapproved targets. Infrastructure apply/destroy is a separate manual, reviewed activity and is not triggered by this release workflow.</p></section><section class="card" id="source-index"><h2>Source files</h2><p>Expand a source listing to inspect the full file. These pages are standalone; they need no external fonts, libraries, or network access.</p></section><details class="source" id="src-github-workflows-pr-validation-yml"><summary>Complete source: <code>.github/workflows/pr-validation.yml</code></summary><pre><code class="language-yml">name: Pull Request Validation
 
 on:
   pull_request:
@@ -44,12 +44,12 @@ jobs:
       - run: npm run validate:json
       - run: npx playwright install --with-deps chromium
       - run: npm test
-</code></pre></details><details class="source" id="src-.github/workflows/infrastructure.yml"><summary>Complete source: <code>.github/workflows/infrastructure.yml</code></summary><pre><code class="language-yml">name: Infrastructure Plan
+</code></pre></details><details class="source" id="src-github-workflows-infrastructure-yml"><summary>Complete source: <code>.github/workflows/infrastructure.yml</code></summary><pre><code class="language-yml">name: Infrastructure Validation
 
 on:
   pull_request:
     paths:
-      - &quot;infra/**&quot;
+      - "infra/**"
   workflow_dispatch:
 
 permissions:
@@ -64,24 +64,20 @@ jobs:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: &quot;1.9.8&quot;
-      - name: Format check bootstrap
+          terraform_version: "1.17.3"
+      - name: Format check
         run: terraform fmt -check -recursive infra
-      - name: Initialize and validate workload
+      - name: Validate bootstrap module
+        working-directory: infra/bootstrap
+        run: |
+          terraform init -backend=false
+          terraform validate
+      - name: Validate workload module
         working-directory: infra/workload
         run: |
           terraform init -backend=false
           terraform validate
-      - name: Plan workload
-        working-directory: infra/workload
-        run: |
-          terraform plan -input=false \
-            -var=&quot;aws_region=${{ vars.AWS_REGION }}&quot; \
-            -var=&quot;account_id=${{ vars.AWS_ACCOUNT_ID }}&quot; \
-            -var=&quot;bucket_prefix=${{ vars.BUCKET_PREFIX }}&quot; \
-            -var=&quot;client_cidr=${{ vars.CLIENT_CIDR }}&quot; \
-            -var=&quot;github_repo=${{ github.repository }}&quot;
-</code></pre></details><details class="source" id="src-.github/workflows/release.yml"><summary>Complete source: <code>.github/workflows/release.yml</code></summary><pre><code class="language-yml">name: Release v1.0.0
+</code></pre></details><details class="source" id="src-github-workflows-release-yml"><summary>Complete source: <code>.github/workflows/release.yml</code></summary><pre><code class="language-yml">name: Release v1.0.0
 
 on:
   push:
@@ -202,7 +198,7 @@ jobs:
           if [[ -d playwright-report ]]; then
             aws s3 cp playwright-report/ &quot;s3://${EVIDENCE_BUCKET}/v${VERSION}/${GITHUB_SHA}/playwright-report/&quot; --recursive
           fi
-</code></pre></details><details class="source" id="src-.github/workflows/incident-exercise.yml"><summary>Complete source: <code>.github/workflows/incident-exercise.yml</code></summary><pre><code class="language-yml">name: Future Controlled Incident Exercise
+</code></pre></details><details class="source" id="src-github-workflows-incident-exercise-yml"><summary>Complete source: <code>.github/workflows/incident-exercise.yml</code></summary><pre><code class="language-yml">name: Future Controlled Incident Exercise
 
 on:
   workflow_dispatch:
@@ -226,7 +222,7 @@ jobs:
         run: |
           echo &quot;This workflow is a future isolated-exercise specification.&quot;
           echo &quot;No defective v2.0.0 artifact is created or deployed.&quot;
-</code></pre></details><details class="source" id="src-scripts/package.sh"><summary>Complete source: <code>scripts/package.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+</code></pre></details><details class="source" id="src-scripts-package-sh"><summary>Complete source: <code>scripts/package.sh</code></summary><pre><code class="language-sh">#!/bin/bash
 set -euo pipefail
 
 VERSION=$(cat VERSION)
@@ -257,7 +253,7 @@ manifest = {
 with open(path, &quot;w&quot;, encoding=&quot;utf-8&quot;) as handle:
     json.dump(manifest, handle, indent=2)
 PY
-</code></pre></details><details class="source" id="src-scripts/preflight.sh"><summary>Complete source: <code>scripts/preflight.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+</code></pre></details><details class="source" id="src-scripts-preflight-sh"><summary>Complete source: <code>scripts/preflight.sh</code></summary><pre><code class="language-sh">#!/bin/bash
 set -euo pipefail
 
 if [[ $# -ne 3 ]]; then
@@ -306,7 +302,7 @@ if [[ &quot;$PING_STATUS&quot; != &quot;Online&quot; ]]; then
 fi
 
 echo &quot;Preflight passed: account=${ACTUAL_ACCOUNT}, instance=${INSTANCE_ID}, SSM=${PING_STATUS}&quot;
-</code></pre></details><details class="source" id="src-scripts/deploy.sh"><summary>Complete source: <code>scripts/deploy.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+</code></pre></details><details class="source" id="src-scripts-deploy-sh"><summary>Complete source: <code>scripts/deploy.sh</code></summary><pre><code class="language-sh">#!/bin/bash
 set -euo pipefail
 
 if [[ $# -ne 5 ]]; then
@@ -385,7 +381,7 @@ aws ssm get-command-invocation \
   --region &quot;$REGION&quot; \
   --query &#x27;{Status:Status,Output:StandardOutputContent}&#x27; \
   --output json
-</code></pre></details><details class="source" id="src-scripts/deploy-remote.sh"><summary>Complete source: <code>scripts/deploy-remote.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+</code></pre></details><details class="source" id="src-scripts-deploy-remote-sh"><summary>Complete source: <code>scripts/deploy-remote.sh</code></summary><pre><code class="language-sh">#!/bin/bash
 set -Eeuo pipefail
 
 : &quot;${RELEASE_BUCKET:?Missing release bucket}&quot;
@@ -436,7 +432,7 @@ curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 2
 
 trap - EXIT
 echo &quot;Deployed ServiceDesk Pro ${APP_VERSION} from ${RELEASE_KEY}&quot;
-</code></pre></details><details class="source" id="src-scripts/smoke-test.sh"><summary>Complete source: <code>scripts/smoke-test.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+</code></pre></details><details class="source" id="src-scripts-smoke-test-sh"><summary>Complete source: <code>scripts/smoke-test.sh</code></summary><pre><code class="language-sh">#!/bin/bash
 set -euo pipefail
 
 if [[ $# -lt 1 ]]; then
@@ -458,7 +454,7 @@ if [[ &quot;$VERSION&quot; != &quot;$EXPECTED_VERSION&quot; ]]; then
 fi
 
 echo &quot;HTTP smoke test passed for $URL (v$VERSION)&quot;
-</code></pre></details><details class="source" id="src-scripts/rollback.sh"><summary>Complete source: <code>scripts/rollback.sh</code></summary><pre><code class="language-sh">#!/bin/bash
+</code></pre></details><details class="source" id="src-scripts-rollback-sh"><summary>Complete source: <code>scripts/rollback.sh</code></summary><pre><code class="language-sh">#!/bin/bash
 set -euo pipefail
 
 if [[ $# -lt 2 ]]; then

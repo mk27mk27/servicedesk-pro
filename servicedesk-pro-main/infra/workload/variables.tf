@@ -17,17 +17,17 @@ variable "bucket_prefix" {
   type        = string
   description = "Globally unique lowercase suffix used in bucket names."
   validation {
-    condition     = can(regex("^[a-z0-9-]{3,30}$", var.bucket_prefix))
-    error_message = "bucket_prefix must be 3-30 lowercase letters, numbers, or hyphens."
+    condition     = can(regex("^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$", var.bucket_prefix))
+    error_message = "bucket_prefix must be 3-30 lowercase letters, numbers, or internal hyphens, and start/end with a letter or number."
   }
 }
 
-variable "github_repo" {
+variable "instance_profile_name" {
   type        = string
-  description = "GitHub owner/repository identifier; no IAM OIDC resources are created."
+  description = "Administrator-provisioned EC2 instance profile for SSM and private S3 access."
   validation {
-    condition     = can(regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", var.github_repo))
-    error_message = "github_repo must be in owner/repository format."
+    condition     = length(trimspace(var.instance_profile_name)) > 0
+    error_message = "instance_profile_name must name an existing approved instance profile."
   }
 }
 

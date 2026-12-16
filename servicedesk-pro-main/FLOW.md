@@ -149,26 +149,27 @@ flowchart LR
 | `README.md` | Ishwa | Quick start, current status, prerequisites, project map and operational caveats. | Cross-check against this guide; implemented. |
 | `members/index.html`, `members/member*.html`, `members/team-workflow.html` | All | Standalone member source handovers, workflow, and code listing pages. | Open in browser; v1 history and team flow. |
 | `members/<role>/README.md` | Each owner | Current duties and human-operated clone/branch/commit/push/PR steps. | Review against assigned files. |
+| `docs/terraform-runbook.md` | Nisha | Exact Terraform bootstrap, S3 backend lockfile, plan approval, verification, handoff, and cleanup procedure. | Human-operated; never apply without approved plan. |
 | `members/v2.0.0/` | All | Isolated exercise source snapshot, release-specific guides and recovery steps. | Refresh with `node scripts/sync-member-release-snapshots.js APPROVED REFRESH`; never use normal deployment. |
 | `members/v2.0.1/` | All | Corrected release source snapshot, member guide, hotfix and rollback runbook. | Refresh from root source after approved changes; local tests. |
 | `reqirumet.md` | All | Supplied case-study requirements retained as reference. | Requirements review; reference input. |
 | `FLOW.md` | All | Source of truth for architecture, ownership, implementation, testing and operations. | Review at every change; this file. |
 | `.github/workflows/pr-validation.yml` | Ishwa | PR validation, JS/JSON checks and Playwright. | YAML review and GitHub Actions only after manual repository setup; prepared. |
 | `.github/workflows/release.yml` | Ishwa | v2.0.1 packaging, OIDC/SSM deployment, HTTP/browser smoke and evidence. | Requires protected approved role/environment, vars, EC2 and buckets; pending external. |
-| `.github/workflows/infrastructure.yml` | Nisha/Ishwa | Separately-reviewed Terraform format, validation and plan. | Requires approved variables/credentials; no automated apply; pending external. |
+| `.github/workflows/infrastructure.yml` | Nisha/Ishwa | Terraform formatting and backend-disabled validation only; no AWS plan/apply credentials. | Local configuration validation; real plans remain operator-reviewed. |
 | `.github/workflows/incident-exercise.yml` | Ishwa/Mano | Manual, suffix-validated isolated URL exercise; captures expected failure, no deploy. | Requires protected isolated environment and prior approved isolated deployment. |
-| `infra/bootstrap/main.tf` | Nisha | Creates the private, encrypted, versioned Terraform state bucket. | Terraform fmt/validate/plan after approved account configuration; prepared. |
+| `infra/bootstrap/main.tf` | Nisha | Creates the private, encrypted, versioned Terraform state bucket. | Terraform 1.10+ fmt/init/validate pass locally; AWS plan pending approved account. |
 | `infra/bootstrap/variables.tf` | Nisha | Region/account/bucket-suffix inputs and validation. | Terraform validate; prepared. |
 | `infra/bootstrap/outputs.tf` | Nisha | Bootstrap bucket outputs for later backend setup. | Terraform validate; prepared. |
 | `infra/bootstrap/terraform.tfvars.example` | Nisha | Non-secret bootstrap input template. | Copy/replace values locally; no secrets committed. |
 | `infra/bootstrap/.terraform.lock.hcl` | Nisha | Provider dependency lock for bootstrap. | Terraform init; prepared. |
-| `infra/workload/backend.tf` | Nisha | Remote S3 backend configuration after bootstrap exists. | `terraform init` only after bucket/locking setup; pending external. |
+| `infra/workload/backend.tf` | Nisha | Remote S3 backend with native `.tflock` locking after bootstrap exists. | Backend initialization requires the approved bucket and role access. |
 | `infra/workload/providers.tf` | Nisha | AWS provider and allowed account/region configuration. | Terraform init/validate; prepared. |
 | `infra/workload/main.tf` | Nisha | Workload module/root composition. | Terraform validate/plan; prepared. |
-| `infra/workload/variables.tf` | Nisha | Approved workload inputs, account and naming suffix. | Terraform validate; prepared. |
+| `infra/workload/variables.tf` | Nisha | Approved workload inputs including an existing EC2 instance profile, account and naming suffix. | Terraform validate; prepared. |
 | `infra/workload/network.tf` | Nisha | VPC, subnet, Internet Gateway, route table and association. | Terraform validate/plan; prepared. |
 | `infra/workload/security.tf` | Nisha | EC2 security group; keep exporter/collector ports private. | Security review and plan; prepared. |
-| `infra/workload/ec2.tf` | Nisha | Small approved Linux EC2, EBS and bootstrap/user-data attachment. | Terraform plan and post-apply checks; pending external. |
+| `infra/workload/ec2.tf` | Nisha | Small approved Linux EC2, EBS, user data, and administrator-provisioned SSM/S3 instance profile. | Terraform validate; plan and post-apply checks pending external. |
 | `infra/workload/s3.tf` | Nisha | Versioned/encrypted/private releases and evidence buckets; state bucket is in bootstrap, total exactly three. | Terraform plan and S3 privacy verification; pending external. |
 | `infra/workload/outputs.tf` | Nisha | Website, instance and bucket outputs; no secrets. | Terraform output review; pending external. |
 | `infra/workload/user-data.sh` | Nisha | Installs/starts Nginx and configures static release root on Linux. | Shell review and EC2/Nginx verification; prepared. |
@@ -248,9 +249,9 @@ The required order is preserved below. Existing files are present in this worksp
 19. Implement ticket confirmation — details/time/status/reference present.
 20. Implement version display — `VERSION` plus matching release config, and stored locally.
 21. Configure Playwright tests — present for desktop/tablet/mobile projects, including a no-overflow workflow test.
-22. Validate the frontend — rerun the documented checks after v2.0.1 changes; results below are updated after current test run.
-23. Prepare Terraform state bootstrap — prepared; Terraform CLI is not installed here, so formatting/validation is not verified; approved account access is also required.
-24. Prepare AWS networking — prepared; local Terraform validation is pending, and apply requires human approval.
+22. Validate the frontend — `npm test` passes 48 tests with 3 isolated-exercise tests skipped; HTML, CSS, JavaScript, and JSON checks pass.
+23. Prepare Terraform state bootstrap — prepared; Terraform formatting and backend-disabled validation pass locally; approved account access is still required for a real plan.
+24. Prepare AWS networking — prepared and locally validated; plan/apply requires human approval.
 25. Prepare Linux EC2 configuration — Nginx/user data prepared; not deployed.
 26. Prepare releases/evidence buckets — workload prepared; state bucket bootstrap is separate; total is exactly three.
 27. Prepare Nginx configuration — prepared in EC2 user data.
@@ -267,7 +268,7 @@ The required order is preserved below. Existing files are present in this worksp
 38. Prepare Prometheus/Alertmanager rules — host/probe/webhook config present; real receiver and firing/resolved evidence pending.
 39. Prepare k6 load testing — script present; run only with authorization and safe limits.
 40. Complete technical documentation — docs and this guide present; measured values must be filled only after execution.
-41. Validate locally — run after this v2.0.1 update and record exact results; Terraform validation remains blocked if CLI is unavailable.
+41. Validate locally — Terraform fmt, backend-disabled init, and validate pass for bootstrap/workload; no AWS plan or apply was run.
 42. Record deployment prerequisites — listed in README, deployment, inventory, and monitoring guides; actual account values pending.
 43. Prepare release review — v2.0.1 is the corrected source; do not claim deployment/monitoring complete without authorized evidence.
 44. Implement CR-001 — urgency, priority matrix, response target display, filter/sort, and active duplicate prevention.
@@ -335,15 +336,16 @@ Workflow source being present does not prove external AWS operations succeeded. 
 
 ## 9. AWS Infrastructure Workflow
 
-1. Confirm approved sandbox/account/region and pre-provisioned roles. Do not create or modify IAM policies.
-2. Review bootstrap plan. Bootstrap separately creates `servicedesk-tfstate-<suffix>` with versioning, encryption, and public access blocked.
-3. Configure the workload S3 backend only after the state bucket exists; initialize with approved access and coordinate state locking according to the sandbox's supported mechanism.
-4. In `infra/workload`, run `terraform fmt`, `terraform init`, `terraform validate`, and `terraform plan`; review the full plan and cost/security impact.
-5. Obtain explicit human approval before `terraform apply`. This assistant does not provision/destroy resources.
-6. Workload creates the network, EC2/EBS, releases bucket, evidence bucket. Together with bootstrap, exactly three buckets exist: state, releases, evidence.
-7. Verify Terraform outputs, EC2 URL, instance health, Nginx config/service, bucket versioning/encryption/public-access blocks, and security-group scope.
-8. Fill `docs/configuration-inventory.md` with actual resource IDs and versions; no secrets.
-9. For cleanup, preserve approved evidence, remove workload resources first, and remove the state bucket last only if explicitly authorized.
+1. Follow [docs/terraform-runbook.md](docs/terraform-runbook.md) from prerequisite review through cleanup.
+2. Confirm approved sandbox/account/region and pre-provisioned roles. Do not create or modify IAM policies.
+3. Bootstrap the state bucket first with versioning, encryption, and public access blocked. Keep bootstrap state private.
+4. Configure the workload S3 backend only after the bucket exists. Native S3 lockfiles (`use_lockfile = true`) require Terraform 1.10+ and approved lock-object permissions.
+5. Attach the administrator-provisioned EC2 instance profile for SSM and private S3 access; Terraform must not create/modify IAM.
+6. Review a saved workload plan and cost/security impact. The CI workflow only formats and validates configuration; it does not make an unauthenticated AWS plan.
+7. Obtain explicit human approval before applying that exact saved plan. This assistant does not provision/destroy resources.
+8. Workload creates the network, EC2/EBS, releases bucket, evidence bucket. Together with bootstrap, exactly three buckets exist: state, releases, evidence.
+9. Verify outputs, SSM status, Nginx, bucket controls, and security-group scope. Update inventory with approved sanitized values.
+10. Preserve approved evidence, remove workload resources first, and remove the state bucket last only if explicitly authorized.
 
 ## 10. Monitoring and Reliability
 
@@ -399,7 +401,15 @@ Run in the project root using Node/npm available on the host:
 - After approved deployment, rerun browser/HTTP smoke tests and verify release ID, manifest, and deployment time.
 - Verify Prometheus targets, Grafana data sources, Loki logs, Tempo traces (only after compatible instrumentation), alerts/notifications, and a bounded authorized k6 workload.
 
-Validation status is pending after the v2.0.1 changes and must be refreshed with exact current run results below. Terraform CLI was previously unavailable; no AWS plan/apply, live website verification, GitHub workflow, remote telemetry, or notification delivery is claimed.
+### Current local validation evidence — 2026-12-16
+
+- `npm ci`: passed; locked dependencies installed and npm reported zero vulnerabilities.
+- `npm test`: 48 passed, 3 skipped. The three v2.0.0 exercise checks remain gated and were not enabled.
+- `npm run validate:html`, `validate:css`, `validate:js`, and `validate:json`: passed.
+- Terraform 1.17.0: recursive format check passed; backend-disabled initialization and validation passed for both bootstrap and workload modules.
+- No AWS plan/apply, live deployment, GitHub Actions run, remote telemetry, or notification delivery was performed or verified.
+
+Local validation does not prove AWS access or provisioning. Keep live results separate and attach sanitized evidence only after authorized execution.
 
 ## 14. Troubleshooting
 
@@ -410,7 +420,7 @@ Validation status is pending after the v2.0.1 changes and must be refreshed with
 | Ticket creation fails | Check all field errors, category JSON, browser storage availability/quota, and Playwright console; report storage errors without success confirmation. |
 | Invalid localStorage | The storage module discards malformed ticket arrays and starts empty; keep fictional-only data. |
 | Playwright fails | Install the locked npm dependencies and Chromium; confirm local port 4173 is available and inspect the Node static server output and Playwright trace/report. |
-| Terraform initialization/backend error | Confirm bootstrap was approved/applied first, backend bucket/region/key match, role access is approved, and remote-state locking matches sandbox support. Do not bypass controls. |
+| Terraform initialization/backend error | Confirm bootstrap was approved/applied first, backend bucket/region/key match, Terraform is 1.10+, and the role can access the state and `.tflock` objects. Do not disable locking or bypass controls. |
 | S3 access/plan error | Confirm account/suffix uniqueness, approved role and bucket region; verify public block/encryption/versioning; never make buckets public to “fix” access. |
 | EC2 access or deployment problem | Verify instance status, SSM managed-node connectivity and approved role; request administrator help if access is absent. Do not switch to unapproved SSH or IAM changes. |
 | Nginx website error | Check SSM command result, symlink/current release, `nginx -t`, service status, file permissions, and HTTP smoke test; retain previous release for rollback. |

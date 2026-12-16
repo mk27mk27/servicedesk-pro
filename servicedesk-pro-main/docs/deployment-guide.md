@@ -22,4 +22,4 @@ No cloud deployment is performed by this local project implementation. All AWS c
 
 ## Infrastructure is separate
 
-Terraform format/validate/plan/apply is a separately reviewed human activity. Bootstrap the state bucket first, inspect the full workload plan, and obtain explicit approval before apply. The release workflow never applies Terraform. If credentials, SSM or access are missing, escalate to the sandbox administrator rather than relaxing policies or switching to SSH.
+Terraform format/validate/plan/apply is a separately reviewed human activity. Bootstrap the state bucket first, configure native S3 lockfiles, attach only an administrator-provisioned EC2 instance profile, inspect the full workload plan, and obtain explicit approval before apply. The release workflow never applies Terraform. Follow [terraform-runbook.md](terraform-runbook.md) for the complete sequence. If credentials, SSM or access are missing, escalate to the sandbox administrator rather than relaxing policies or switching to SSH.

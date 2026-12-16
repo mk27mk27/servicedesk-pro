@@ -55,3 +55,7 @@ Role ownership and manual clone → branch → PR steps are under `members/<role
 ## Monitoring
 
 Mano's end-to-end instructions are in [monitoring-guide.md](docs/monitoring-guide.md). Local Grafana/Prometheus/Loki/Tempo/Alloy/Alertmanager are loopback-bound. Live EC2 metrics/logs, authorized webhook notifications, and remote browser traces require approved targets/connectivity and are not claimed active until verified. k6 requires explicit approval and an approved URL.
+
+## Terraform and AWS
+
+The operator sequence, remote state locking, security checks, approval gates, verification, and cleanup are documented in [terraform-runbook.md](docs/terraform-runbook.md). Local Terraform formatting and backend-disabled validation do not provision resources; AWS plan/apply and deployment require administrator approval.
